@@ -30,5 +30,22 @@ Helps farmers:
 - Advanced ML prediction models
 - Real-time alert system
 
+## 📸 Screenshots
+
+### Dashboard
+![Dashboard](dashboard.png)
+
+### Login Page
+![Login](login.png)
+
+### Climate Intelligence
+![Climate](climate.png)
+
+### Disease Detection
+![Disease](disease.png)
+
+### Data / Analytics
+![Data](data.png)
+
 ## 👩‍💻 Author
 Zara Shaikh
