@@ -48,8 +48,8 @@ AgriNova AI enables farmers to:
 
 ### Frontend
 
-* HTML5
-* CSS3
+* HTML
+* CSS
 * JavaScript
 
 ### Backend
@@ -64,7 +64,6 @@ AgriNova AI enables farmers to:
 ### APIs
 
 * Weather API
-* Maps API
 
 ---
 
