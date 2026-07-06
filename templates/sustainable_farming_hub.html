@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Sustainable Farming Hub | AgriSense AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .hub-page {
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at top left, rgba(26, 128, 76, 0.16), transparent 30%),
+                radial-gradient(circle at top right, rgba(19, 98, 177, 0.14), transparent 28%),
+                linear-gradient(180deg, #f4fbf5 0%, #edf5fb 100%);
+            padding: 24px;
+        }
+
+        .hub-shell {
+            max-width: 1360px;
+            margin: 0 auto;
+        }
+
+        .hub-feature-hero {
+            min-height: 300px;
+            margin-top: 22px;
+            margin-bottom: 42px;
+            padding: 48px;
+            border-radius: 12px;
+            color: #ffffff;
+            background:
+                linear-gradient(90deg, rgba(13, 33, 30, 0.96), rgba(24, 57, 52, 0.74) 48%, rgba(24, 57, 52, 0.18)),
+                url("https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=1600&q=80");
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: flex-end;
+            box-shadow: 0 28px 80px rgba(23, 58, 52, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hub-feature-hero::after {
+            content: "";
+            position: absolute;
+            inset: auto 0 0;
+            height: 5px;
+            background: linear-gradient(90deg, #10b981, #38bdf8, #f59e0b);
+        }
+
+        .hub-feature-hero>div {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hub-status-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .hub-status-badge {
+            width: fit-content;
+            min-height: 32px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #e9fff6;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .hub-status-badge i {
+            color: #34d399;
+            font-size: 11px;
+        }
+
+        .hub-feature-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #d8fff0;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .hub-feature-hero h1 {
+            max-width: 820px;
+            margin: 14px 0 12px;
+            font-size: clamp(38px, 5vw, 64px);
+            line-height: 1.02;
+            letter-spacing: 0;
+        }
+
+        .hub-feature-hero p {
+            max-width: 700px;
+            margin: 0;
+            color: rgba(236, 253, 245, 0.92);
+            font-size: 1.02rem;
+            line-height: 1.6;
+        }
+
+        .hub-hero,
+        .hub-panel,
+        .hub-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 24px;
+            border: 1px solid rgba(18, 87, 123, 0.08);
+            box-shadow: 0 20px 46px rgba(24, 65, 88, 0.09);
+            transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+        }
+
+        .hub-panel:hover,
+        .hub-card:hover,
+        .hub-status-box:hover,
+        .hub-signal:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 22px 48px rgba(20, 72, 84, 0.11);
+            border-color: rgba(27, 135, 91, 0.16);
+        }
+
+        .hub-hero {
+            padding: 34px;
+            display: grid;
+            grid-template-columns: 1.35fr .85fr;
+            gap: 22px;
+            margin-top: 22px;
+            align-items: start;
+        }
+
+        .hub-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border-radius: 999px;
+            background: rgba(27, 135, 91, 0.12);
+            color: #176544;
+            font-weight: 700;
+            padding: 8px 14px;
+            font-size: .88rem;
+        }
+
+        .hub-hero h1 {
+            margin: 14px 0 12px;
+            color: #153b34;
+            font-size: clamp(1.9rem, 4vw, 2.85rem);
+            line-height: 1.05;
+        }
+
+        .hub-hero p,
+        .hub-card p,
+        .hub-panel p {
+            color: #5d6f76;
+            line-height: 1.58;
+            font-size: 0.95rem;
+        }
+
+        .hub-signal-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            margin-top: 24px;
+        }
+
+        .hub-signal {
+            padding: 18px;
+            border-radius: 18px;
+            background: #f6fbf9;
+            border: 1px solid rgba(27, 135, 91, 0.08);
+        }
+
+        .hub-signal span {
+            display: block;
+            font-size: .82rem;
+            color: #6e8087;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .hub-signal strong {
+            color: #173c37;
+            font-size: 1rem;
+        }
+
+        .hub-status-stack {
+            display: grid;
+            gap: 14px;
+        }
+
+        .hub-status-box {
+            padding: 20px;
+            border-radius: 18px;
+            background: linear-gradient(180deg, #f7fcfb, #f2f8f7);
+            border: 1px solid rgba(27, 135, 91, 0.08);
+        }
+
+        .hub-status-box strong {
+            display: block;
+            color: #173d38;
+            margin-bottom: 8px;
+            font-size: 1.02rem;
+        }
+
+        .hub-layout {
+            display: grid;
+            grid-template-columns: 390px minmax(0, 1fr);
+            gap: 22px;
+            margin-top: 28px;
+            align-items: start;
+        }
+
+        .hub-panel {
+            padding: 24px;
+        }
+
+        .hub-form {
+            display: grid;
+            gap: 14px;
+        }
+
+        .hub-page label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #244540;
+        }
+
+        .hub-page input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 13px 14px;
+            border-radius: 14px;
+            border: 1px solid #d6e3e6;
+            background: #fbfdfe;
+            font-family: inherit;
+        }
+
+        .hub-page button {
+            border-radius: 16px;
+            padding: 14px 18px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1b8f63, #1976b8);
+        }
+
+        .hub-results {
+            display: grid;
+            grid-template-columns: repeat(12, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .span-12 {
+            grid-column: span 12;
+        }
+
+        .span-8 {
+            grid-column: span 8;
+        }
+
+        .span-6 {
+            grid-column: span 6;
+        }
+
+        .span-4 {
+            grid-column: span 4;
+        }
+
+        .hub-card {
+            padding: 24px;
+        }
+
+        .hub-card h3 {
+            margin: 0 0 10px;
+            color: #193c35;
+            font-size: 1.22rem;
+        }
+
+        .hub-grid-3,
+        .hub-grid-2,
+        .hub-badge-row,
+        .hub-list {
+            display: grid;
+            gap: 14px;
+        }
+
+        .hub-grid-3 {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .hub-grid-2 {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .hub-metric,
+        .hub-chip-card,
+        .hub-list-item {
+            padding: 16px;
+            border-radius: 18px;
+            background: #f8fbfc;
+            border: 1px solid rgba(23, 92, 120, 0.08);
+        }
+
+        .hub-metric span,
+        .hub-chip-card span {
+            display: block;
+            color: #6f8289;
+            font-size: .82rem;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .hub-metric strong,
+        .hub-chip-card strong {
+            color: #163d37;
+            font-size: 1.08rem;
+        }
+
+        .hub-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: #eaf7f1;
+            color: #1d7252;
+            font-weight: 700;
+            font-size: .86rem;
+        }
+
+        .hub-log {
+            font-family: Consolas, monospace;
+            background: #123129;
+            color: #dff7ea;
+            border-radius: 18px;
+            padding: 18px;
+            line-height: 1.7;
+            font-size: .88rem;
+        }
+
+        .hub-image-preview {
+            width: 100%;
+            max-height: 240px;
+            object-fit: cover;
+            border-radius: 18px;
+            margin-top: 14px;
+        }
+
+        .page-message.error {
+            margin-top: 16px;
+            padding: 16px 18px;
+            border-radius: 16px;
+            background: #fff0f2;
+            color: #8c2432;
+            border: 1px solid #f4c2ca;
+        }
+
+        .hub-empty {
+            padding: 44px 30px;
+            text-align: center;
+            color: #66777d;
+        }
+
+        @media (max-width: 1120px) {
+
+            .hub-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .span-8,
+            .span-6,
+            .span-4 {
+                grid-column: span 12;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .hub-page {
+                padding: 16px;
+            }
+
+            .hub-feature-hero {
+                padding: 28px 22px;
+                min-height: 260px;
+                margin-bottom: 28px;
+            }
+
+            .hub-signal-grid,
+            .hub-grid-3,
+            .hub-grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body class="sih-feature-body hub-page">
+    <main class="hub-shell">
+        <nav class="sih-topbar">
+            <a href="/dashboard" class="sih-back-link"><i class="fa-solid fa-arrow-left"></i> Dashboard</a>
+            <div>
+                <a href="/climate-intelligence">Climate Intelligence</a>
+                <a href="/farm-intelligence">Smart Farm Decision Engine</a>
+                <a href="/market">Market</a>
+            </div>
+        </nav>
+
+        <section class="hub-feature-hero">
+            <div>
+                <div class="hub-status-row">
+                    <span class="hub-status-badge"><i class="fa-solid fa-table-columns"></i> Unified Dashboard</span>
+                    <span class="hub-status-badge"><i class="fa-solid fa-microchip"></i> IoT | Drone | Cloud</span>
+                    <span class="hub-status-badge"><i class="fa-solid fa-shield-halved"></i> Secure Logging Active</span>
+                </div>
+                <span class="hub-feature-label"><i class="fa-solid fa-leaf"></i> Smart Sustainable Farming Hub</span>
+                <h1>Smart Sustainable Farming Hub</h1>
+                <p>One unified dashboard for precision farming, sustainability, and public support.</p>
+            </div>
+        </section>
+
+        <section class="hub-layout">
+            <aside class="hub-panel">
+                <span class="sih-eyebrow">Unified Input</span>
+                <h2>Farm Sustainability Input</h2>
+                <p>Enter core field values once and the hub will generate all smart sections from the same input set.
+                </p>
+
+                <form method="POST" action="/sustainable-farming-hub" enctype="multipart/form-data" class="hub-form">
+                    <div>
+                        <label for="crop_name">Current Crop</label>
+                        <input type="text" id="crop_name" name="crop_name" value="{{ form_data.crop_name }}"
+                            placeholder="Example: Rice, Wheat, Tomato">
+                    </div>
+
+                    <div>
+                        <label for="soil_type">Soil Type</label>
+                        <input type="text" id="soil_type" name="soil_type" value="{{ form_data.soil_type }}"
+                            placeholder="Example: Loam, Clay, Sandy">
+                    </div>
+
+                    <div>
+                        <label for="soil_ph">Soil pH</label>
+                        <input type="number" id="soil_ph" name="soil_ph" step="0.1" min="0" max="14"
+                            value="{{ form_data.soil_ph }}" required>
+                    </div>
+
+                    <div>
+                        <label for="moisture">Soil Moisture (%)</label>
+                        <input type="number" id="moisture" name="moisture" step="0.1" min="0" max="100"
+                            value="{{ form_data.moisture }}" required>
+                    </div>
+
+                    <div>
+                        <label for="land_size">Land Size (acres)</label>
+                        <input type="number" id="land_size" name="land_size" step="0.1" min="0.1"
+                            value="{{ form_data.land_size }}" required>
+                    </div>
+
+                    <div>
+                        <label for="crop_image">Drone Crop Image (Optional)</label>
+                        <input type="file" id="crop_image" name="crop_image" accept=".png,.jpg,.jpeg,.webp">
+                    </div>
+
+                    <button type="submit">
+                        <i class="fa-solid fa-seedling"></i>
+                        Run Sustainable Farming Hub
+                    </button>
+                </form>
+
+                {% if error %}
+                <div class="page-message error">
+                    <strong>Hub analysis could not be completed.</strong> {{ error }}
+                </div>
+                {% endif %}
+            </aside>
+
+            <section>
+                {% if report %}
+                <div class="hub-results">
+                    <article class="hub-card span-12">
+                        <span class="sih-eyebrow">Precision Farming</span>
+                        <h3>IoT-Based Smart Farming</h3>
+                        <div class="hub-grid-3">
+                            <div class="hub-metric">
+                                <span>Irrigation Pressure</span>
+                                <strong>{{ report.precision.live_sensors.irrigation_pressure }}%</strong>
+                            </div>
+                            <div class="hub-metric">
+                                <span>Nutrient Index</span>
+                                <strong>{{ report.precision.live_sensors.nutrient_index }}%</strong>
+                            </div>
+                            <div class="hub-metric">
+                                <span>Cloud Sync</span>
+                                <strong>{{ report.precision.live_sensors.cloud_sync }}%</strong>
+                            </div>
+                        </div>
+                        <div class="hub-grid-2" style="margin-top: 14px;">
+                            <div class="hub-chip-card">
+                                <span>Irrigation Suggestion</span>
+                                <strong>{{ report.precision.irrigation }}</strong>
+                            </div>
+                            <div class="hub-chip-card">
+                                <span>Fertilizer Suggestion</span>
+                                <strong>{{ report.precision.fertilizer }}</strong>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="hub-card span-6">
+                        <span class="sih-eyebrow">Drone Crop Monitoring</span>
+                        <h3>Drone-Based Monitoring System</h3>
+                        {% if report.drone %}
+                        <div class="hub-grid-2">
+                            <div class="hub-metric">
+                                <span>Detected Condition</span>
+                                <strong>{{ report.drone.predicted_label }}</strong>
+                            </div>
+                            <div class="hub-metric">
+                                <span>Confidence</span>
+                                <strong>{{ report.drone.confidence_score }}%</strong>
+                            </div>
+                        </div>
+                        <div class="hub-list" style="margin-top: 14px;">
+                            <div class="hub-list-item">
+                                <strong>Severity</strong>
+                                <p>{{ report.drone.severity_level }} | {{ report.drone.urgency_level }}</p>
+                            </div>
+                            <div class="hub-list-item">
+                                <strong>Smart Guidance</strong>
+                                <p>{{ report.drone.diagnosis_message }} {{ report.drone.urgency_note }}</p>
+                            </div>
+                        </div>
+                        {% if image_url %}
+                        <img src="{{ image_url }}" alt="Uploaded crop preview" class="hub-image-preview">
+                        {% endif %}
+                        {% else %}
+                        <p>No drone image was uploaded in this run. The hub still generated all other sustainability
+                            sections.</p>
+                        {% endif %}
+                    </article>
+
+                    <article class="hub-card span-6">
+                        <span class="sih-eyebrow">Natural Farming</span>
+                        <h3>Organic Transition Support</h3>
+                        <div class="hub-list">
+                            <div class="hub-list-item">
+                                <strong>Soil Health View</strong>
+                                <p>{{ report.natural.soil_health }}</p>
+                            </div>
+                            {% for tip in report.natural.practices %}
+                            <div class="hub-list-item">
+                                <strong>Organic Alternative</strong>
+                                <p>{{ tip }}</p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </article>
+
+                    <article class="hub-card span-12">
+                        <span class="sih-eyebrow">Digital Public Infrastructure</span>
+                        <h3>AgriStack Integration Simulation</h3>
+                        <div class="hub-grid-2">
+                            {% for scheme in report.schemes %}
+                            <div class="hub-list-item">
+                                <strong>{{ scheme.name }}</strong>
+                                <p><b>{{ scheme.tag }}:</b> {{ scheme.eligibility }}</p>
+                                <p>{{ scheme.action }}</p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </article>
+
+                    <article class="hub-card span-6">
+                        <span class="sih-eyebrow">Climate Resilient Crops</span>
+                        <h3>Alternate Crop Suggestions</h3>
+                        <div class="hub-list">
+                            {% for crop in report.resilient_crops %}
+                            <div class="hub-list-item">
+                                <strong>{{ crop.crop }} ({{ crop.score }}/100)</strong>
+                                <p>{{ crop.reason }}</p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </article>
+
+                    <article class="hub-card span-6">
+                        <span class="sih-eyebrow">Sustainable Solutions</span>
+                        <h3>Composting, Biogas, and Waste Reuse</h3>
+                        <div class="hub-list">
+                            {% for idea in report.sustainable_solutions %}
+                            <div class="hub-list-item">
+                                <strong>Farm Circularity Action</strong>
+                                <p>{{ idea }}</p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </article>
+
+                    <article class="hub-card span-12">
+                        <span class="sih-eyebrow">Cloud and Ledger</span>
+                        <h3>Cloud Data Integration and Secure Activity Logging</h3>
+                        <div class="hub-grid-2">
+                            <div class="hub-chip-card">
+                                <span>Data Sync Summary</span>
+                                <strong>{{ report.cloud_label }}</strong>
+                                <p>Precision insights, crop monitoring, scheme guidance, and sustainability
+                                    recommendations are kept in one connected dashboard flow.</p>
+                            </div>
+                            <div class="hub-log">
+                                <div>Log ID: {{ report.blockchain_log.block_id }}</div>
+                                <div>Timestamp: {{ report.blockchain_log.timestamp }}</div>
+                                <div>Integrity Hash: {{ report.blockchain_log.hash }}</div>
+                                <div>Status: Verified</div>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+                {% else %}
+                <div class="hub-card hub-empty">
+                    <i class="fa-solid fa-leaf" style="font-size: 2.2rem; color: #1a7d75;"></i>
+                    <h3>Integrated sustainable farming hub will appear here</h3>
+                    <p>Submit your farm inputs once to generate precision farming, drone monitoring, natural farming,
+                        AgriStack simulation, climate-resilient crops, and circular sustainability actions in one page.
+                    </p>
+                </div>
+                {% endif %}
+            </section>
+        </section>
+    </main>
+</body>
+
+</html>

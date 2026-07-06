@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soil Health Analysis</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #d9f99d, #86efac, #67e8f9);
+            min-height: 100vh;
+            padding: 40px 20px;
+            color: #123524;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .title {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .title h1 {
+            font-size: 42px;
+            color: #14532d;
+            margin-bottom: 10px;
+        }
+
+        .title p {
+            color: #355e3b;
+            font-size: 16px;
+        }
+
+        .glass-box {
+            background: rgba(255, 255, 255, 0.22);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 24px;
+            padding: 28px;
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.10);
+            margin-bottom: 25px;
+        }
+
+        .glass-box h2 {
+            color: #14532d;
+            margin-bottom: 16px;
+            font-size: 24px;
+        }
+
+        select {
+            width: 100%;
+            padding: 14px;
+            border-radius: 14px;
+            border: 1px solid #cbd5e1;
+            font-size: 15px;
+            margin-bottom: 16px;
+        }
+
+        button {
+            padding: 14px 22px;
+            border: none;
+            border-radius: 14px;
+            background: #166534;
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            background: #14532d;
+        }
+
+        .report-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+            margin-top: 20px;
+        }
+
+        .mini-card {
+            background: rgba(255, 255, 255, 0.28);
+            border-radius: 18px;
+            padding: 18px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.06);
+        }
+
+        .mini-card h3 {
+            font-size: 15px;
+            color: #355e3b;
+            margin-bottom: 8px;
+        }
+
+        .mini-card p {
+            font-size: 24px;
+            font-weight: 700;
+            color: #14532d;
+        }
+
+        .report-line {
+            background: rgba(255, 255, 255, 0.28);
+            border-radius: 14px;
+            padding: 12px 14px;
+            margin-top: 12px;
+            font-size: 15px;
+            color: #1f2937;
+        }
+
+        #result {
+            display: none;
+        }
+
+        @media(max-width:700px) {
+            .report-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .title h1 {
+                font-size: 32px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="title">
+            <h1>🧪 Soil Health Analysis</h1>
+            <p>Select a farmer and fetch soil details directly from the database.</p>
+        </div>
+
+        <div class="glass-box">
+            <h2>Select Farmer</h2>
+
+            <select id="farmerSelect">
+                <option value="">Choose Farmer</option>
+                {% for farmer in farmers %}
+                <option value="{{ farmer[0] }}">{{ farmer[1] }} - {{ farmer[2] }}</option>
+                {% endfor %}
+            </select>
+
+            <button onclick="loadSoil()">Fetch Soil Data</button>
+        </div>
+
+        <div class="glass-box" id="result">
+            <h2>Farmer Soil Report</h2>
+
+            <div class="report-line"><b>Farmer Name:</b> <span id="farmerName"></span></div>
+            <div class="report-line"><b>Land Area:</b> <span id="landArea"></span></div>
+            <div class="report-line"><b>Irrigation Type:</b> <span id="irrigationType"></span></div>
+
+            <div class="report-grid">
+                <div class="mini-card">
+                    <h3>Soil Type</h3>
+                    <p id="soilType"></p>
+                </div>
+
+                <div class="mini-card">
+                    <h3>pH Value</h3>
+                    <p id="phValue"></p>
+                </div>
+
+                <div class="mini-card">
+                    <h3>Nitrogen</h3>
+                    <p id="nitrogen"></p>
+                </div>
+
+                <div class="mini-card">
+                    <h3>Phosphorus</h3>
+                    <p id="phosphorus"></p>
+                </div>
+
+                <div class="mini-card">
+                    <h3>Potassium</h3>
+                    <p id="potassium"></p>
+                </div>
+            </div>
+
+            <div class="report-line" id="soilStatus"></div>
+            <div class="report-line" id="soilAdvice"></div>
+        </div>
+    </div>
+
+    <script>
+        async function loadSoil() {
+            let farmerId = document.getElementById("farmerSelect").value;
+
+            if (farmerId === "") {
+                alert("Please select a farmer first.");
+                return;
+            }
+
+            let response = await fetch(`/get_soil/${farmerId}`);
+            let data = await response.json();
+
+            if (data.error) {
+                alert(data.error);
+                return;
+            }
+
+            document.getElementById("result").style.display = "block";
+
+            document.getElementById("farmerName").innerText = data.farmer_name;
+            document.getElementById("landArea").innerText = data.land_area + " acres";
+            document.getElementById("irrigationType").innerText = data.irrigation_type;
+            document.getElementById("soilType").innerText = data.soil_type;
+            document.getElementById("phValue").innerText = data.ph_value;
+            document.getElementById("nitrogen").innerText = data.nitrogen;
+            document.getElementById("phosphorus").innerText = data.phosphorus;
+            document.getElementById("potassium").innerText = data.potassium;
+
+            let status = "";
+            let advice = "";
+
+            if (data.ph_value < 6) {
+                status = "Acidic Soil ⚠️";
+                advice = "Apply lime and add organic matter to improve pH balance.";
+            }
+            else if (data.ph_value > 7.5) {
+                status = "Alkaline Soil ⚠️";
+                advice = "Use gypsum and proper nutrient management to improve soil condition.";
+            }
+            else {
+                status = "Healthy Soil ✅";
+                advice = "Soil pH is balanced. Maintain nutrients with proper fertilizer planning.";
+            }
+
+            if (data.nitrogen < 40 || data.phosphorus < 20 || data.potassium < 15) {
+                advice += " Nutrient levels are low, so balanced fertilizer is recommended.";
+            }
+
+            document.getElementById("soilStatus").innerHTML = "<b>Soil Status:</b> " + status;
+            document.getElementById("soilAdvice").innerHTML = "<b>Farmer Advisory:</b> " + advice;
+        }
+    </script>
+
+</body>
+
+</html>

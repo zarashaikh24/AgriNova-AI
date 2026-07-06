@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Farm Decision Engine | AgriSense AI</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="sih-feature-body">
+    <main class="sih-feature-page disease-page farmintel-page">
+        <nav class="sih-topbar">
+            <a href="/dashboard" class="sih-back-link"><i class="fa-solid fa-arrow-left"></i> Dashboard</a>
+            <div>
+                <a href="/disease_detection">Disease Detection</a>
+                <a href="/farm-intelligence">Smart Farm Decision Engine</a>
+                <a href="/weather">Weather</a>
+                <a href="/market">Market</a>
+            </div>
+        </nav>
+
+        <section class="disease-hero farmintel-hero">
+            <div>
+                <div class="farmintel-status-row">
+                    <span class="disease-live-status" id="liveSensorBadge"><i class="fa-solid fa-circle"></i> Live
+                        Sensor Stream Active</span>
+                    <span class="disease-model-status active" id="liveSensorMode"><i class="fa-solid fa-microchip"></i>
+                        Virtual IoT Feed Running</span>
+                    {% if disease_prefill %}
+                    <span class="disease-model-status active"><i class="fa-solid fa-shield-virus"></i> Disease Module
+                        Connected</span>
+                    {% endif %}
+                </div>
+                <span class="sih-kicker"><i class="fa-solid fa-brain"></i> Smart Farm Decision Engine</span>
+                <h1>Live farm monitoring and decision support from one dedicated intelligence engine</h1>
+                <p>Use live IoT-style sensor monitoring, soil signals, weather context, and disease status to guide
+                    field actions and next-step planning.</p>
+            </div>
+        </section>
+
+        <section class="farmintel-signal-strip">
+            <article class="farmintel-signal-card">
+                <span>Root-zone Moisture</span>
+                <strong id="moistureSignal">{{ form_data.moisture }}%</strong>
+                <small>Live field moisture stream</small>
+            </article>
+            <article class="farmintel-signal-card">
+                <span>Field Temperature</span>
+                <strong id="temperatureSignal">{{ form_data.temperature }}&deg;C</strong>
+                <small>Crop climate stream</small>
+            </article>
+            <article class="farmintel-signal-card">
+                <span>Ambient Humidity</span>
+                <strong id="humiditySignal">{{ form_data.humidity }}%</strong>
+                <small>Fungal pressure driver</small>
+            </article>
+            <article class="farmintel-signal-card">
+                <span>Last Updated</span>
+                <strong id="sensorTimestamp">{{ form_data.last_updated or 'Waiting for sensor sync' }}</strong>
+                <small id="sensorState">{{ form_data.sensor_state or 'IoT simulation ready' }}</small>
+            </article>
+        </section>
+
+        <section class="disease-layout farmintel-layout">
+            <aside class="disease-upload-panel">
+                <form method="POST" action="/farm-intelligence" class="disease-upload-card farmintel-form"
+                    id="farmIntelligenceForm">
+                    <div class="disease-card-title compact">
+                        <span>Section 1</span>
+                        <strong>Input Panel</strong>
+                    </div>
+
+                    <div class="farmintel-toolbar">
+                        <button type="button" class="farmintel-secondary-btn" id="generateSensorDataBtn">
+                            <i class="fa-solid fa-wifi"></i>
+                            <span>Generate Live Sensor Data</span>
+                        </button>
+                        <label class="farmintel-autoupdate">
+                            <input type="checkbox" id="autoRefreshSensors">
+                            <span>Auto refresh sensors</span>
+                        </label>
+                    </div>
+
+                    <input type="hidden" name="last_updated" id="last_updated" value="{{ form_data.last_updated }}">
+
+                    <div class="form-grid farmintel-form-grid">
+                        <div class="form-group">
+                            <label for="crop_name">Crop Name</label>
+                            <select id="crop_name" name="crop_name" required>
+                                <option value="">Select Crop</option>
+                                <option value="Rice" {% if form_data.crop_name=='Rice' %}selected{% endif %}>Rice
+                                </option>
+                                <option value="Wheat" {% if form_data.crop_name=='Wheat' %}selected{% endif %}>Wheat
+                                </option>
+                                <option value="Cotton" {% if form_data.crop_name=='Cotton' %}selected{% endif %}>Cotton
+                                </option>
+                                <option value="Maize" {% if form_data.crop_name=='Maize' %}selected{% endif %}>Maize
+                                </option>
+                                <option value="Other" {% if form_data.crop_name=='Other' %}selected{% endif %}>Other
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="season">Season</label>
+                            <select id="season" name="season" required>
+                                <option value="">Select Season</option>
+                                <option value="Kharif" {% if form_data.season=='Kharif' %}selected{% endif %}>Kharif
+                                </option>
+                                <option value="Rabi" {% if form_data.season=='Rabi' %}selected{% endif %}>Rabi</option>
+                                <option value="Summer" {% if form_data.season=='Summer' %}selected{% endif %}>Summer
+                                </option>
+                                <option value="Winter" {% if form_data.season=='Winter' %}selected{% endif %}>Winter
+                                </option>
+                                <option value="Monsoon" {% if form_data.season=='Monsoon' %}selected{% endif %}>Monsoon
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="soil_type">Soil Type</label>
+                            <select id="soil_type" name="soil_type" required>
+                                <option value="">Select Soil Type</option>
+                                <option value="Clay" {% if form_data.soil_type=='Clay' %}selected{% endif %}>Clay
+                                </option>
+                                <option value="Loam" {% if form_data.soil_type=='Loam' %}selected{% endif %}>Loam
+                                </option>
+                                <option value="Sandy Loam" {% if form_data.soil_type=='Sandy Loam' %}selected{% endif
+                                    %}>Sandy Loam</option>
+                                <option value="Black" {% if form_data.soil_type=='Black' %}selected{% endif %}>Black
+                                </option>
+                                <option value="Red" {% if form_data.soil_type=='Red' %}selected{% endif %}>Red</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="location">Location</label>
+                            <input type="text" id="location" name="location" value="{{ form_data.location }}"
+                                placeholder="Enter location" required>
+                        </div>
+
+                        <div class="form-group sensor-group">
+                            <label for="ph">Soil Probe Sensor (pH)</label>
+                            <input type="number" id="ph" name="ph" step="0.1" min="0" max="14"
+                                value="{{ form_data.ph }}" required>
+                            <small>Live soil acidity feed</small>
+                        </div>
+
+                        <div class="form-group sensor-group">
+                            <label for="nitrogen">Nitrogen Sensor Estimate (N)</label>
+                            <input type="number" id="nitrogen" name="nitrogen" step="0.1" min="0" max="100"
+                                value="{{ form_data.nitrogen }}" required>
+                            <small>Soil nutrient model</small>
+                        </div>
+
+                        <div class="form-group sensor-group">
+                            <label for="phosphorus">Phosphorus Sensor Estimate (P)</label>
+                            <input type="number" id="phosphorus" name="phosphorus" step="0.1" min="0" max="100"
+                                value="{{ form_data.phosphorus }}" required>
+                            <small>Soil nutrient model</small>
+                        </div>
+
+                        <div class="form-group sensor-group">
+                            <label for="potassium">Potassium Sensor Estimate (K)</label>
+                            <input type="number" id="potassium" name="potassium" step="0.1" min="0" max="100"
+                                value="{{ form_data.potassium }}" required>
+                            <small>Soil nutrient model</small>
+                        </div>
+
+                        <div class="form-group sensor-group">
+                            <label for="moisture">Root-zone Moisture Sensor (%)</label>
+                            <input type="number" id="moisture" name="moisture" step="0.1" min="0" max="100"
+                                value="{{ form_data.moisture }}" required>
+                            <small>Subsurface moisture probe</small>
+                        </div>
+
+                        <div class="form-group sensor-group">
+                            <label for="temperature">Field Climate Sensor (&deg;C)</label>
+                            <input type="number" id="temperature" name="temperature" step="0.1" min="-50" max="60"
+                                value="{{ form_data.temperature }}" required>
+                            <small>Field climate sensor</small>
+                        </div>
+
+                        <div class="form-group sensor-group">
+                            <label for="humidity">Ambient Air Monitor (%)</label>
+                            <input type="number" id="humidity" name="humidity" step="0.1" min="0" max="100"
+                                value="{{ form_data.humidity }}" required>
+                            <small>Ambient air monitor</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="weather_forecast">Weather Forecast</label>
+                            <select id="weather_forecast" name="weather_forecast" required>
+                                <option value="No Rain" {% if form_data.weather_forecast=='No Rain' %}selected{% endif
+                                    %}>No Rain</option>
+                                <option value="Rain" {% if form_data.weather_forecast=='Rain' %}selected{% endif %}>Rain
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="disease_status">Disease Status</label>
+                            <select id="disease_status" name="disease_status">
+                                <option value="healthy" {% if form_data.disease_status=='healthy' %}selected{% endif %}>
+                                    Healthy</option>
+                                <option value="mild" {% if form_data.disease_status=='mild' %}selected{% endif %}>Mild
+                                </option>
+                                <option value="severe" {% if form_data.disease_status=='severe' %}selected{% endif %}>
+                                    Severe</option>
+                            </select>
+                            <small>{% if disease_prefill %}Prefilled from disease detection module{% else %}Optional
+                                disease module input{% endif %}</small>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="disease-analyze-btn farmintel-submit-btn">
+                        <i class="fa-solid fa-brain"></i>
+                        <span>Run Smart Farm Decision Engine</span>
+                    </button>
+                </form>
+            </aside>
+
+            <section class="disease-results-panel farmintel-results-panel">
+                <div class="farmintel-live-grid">
+                    <article class="intelligence-card farmintel-chart-card">
+                        <div class="farmintel-section-tag">Section 2</div>
+                        <div class="card-title">
+                            <i class="fa-solid fa-chart-line"></i>
+                            Live IoT Sensor Data
+                        </div>
+                        <p class="farmintel-card-copy">Recent root-zone moisture and field temperature movement from the
+                            virtual IoT stream.</p>
+                        <div class="farmintel-chart-wrap">
+                            <canvas id="farmTrendChart"></canvas>
+                        </div>
+                    </article>
+
+                    <article class="intelligence-card farmintel-alerts-card">
+                        <div class="farmintel-section-tag">Section 2</div>
+                        <div class="card-title">
+                            <i class="fa-solid fa-bell"></i>
+                            Smart Alerts
+                        </div>
+                        <p class="farmintel-card-copy">Dynamic anomaly detection for irrigation, humidity, and heat
+                            stress.</p>
+                        <div id="farmintelAlerts" class="farmintel-alert-list"></div>
+                    </article>
+                </div>
+
+                {% if error %}
+                <div class="page-message error">
+                    <strong>Analysis could not be completed.</strong> {{ error }}
+                </div>
+                {% endif %}
+
+                {% if results %}
+                <div class="farmintel-summary-grid">
+                    <article class="disease-result-card {{ results.risk_score.level|lower }}">
+                        <div class="disease-result-copy">
+                            <div class="disease-result-header">
+                                <span>Unified Farm Summary</span>
+                                <em class="disease-timestamp"><i class="fa-regular fa-clock"></i> {{
+                                    results.sensor_summary.last_updated }}</em>
+                            </div>
+                            <div class="disease-diagnosis-row">
+                                <div class="disease-diagnosis-title">
+                                    <span class="disease-icon-badge {{ results.risk_score.level|lower }}">
+                                        <i class="fa-solid fa-gauge-high"></i>
+                                    </span>
+                                    <div>
+                                        <p>Smart Farm Decision Engine</p>
+                                        <h2>{{ results.health_score }}/100</h2>
+                                    </div>
+                                </div>
+                                <div class="disease-summary-metrics">
+                                    <span class="disease-severity-badge {{ results.risk_score.level|lower }}">{{
+                                        results.risk_score.level }} Risk</span>
+                                    <span class="disease-urgency-badge {{ results.disease.level|lower }}">{{
+                                        results.disease.level }} Disease Watch</span>
+                                </div>
+                            </div>
+                            <p class="disease-result-line">{{ results.weather.summary|capitalize }}.</p>
+                            <p class="disease-urgency-line">Location: {{ results.sensor_summary.location }} | Sensor
+                                stream: {{ results.sensor_summary.moisture }}, {{ results.sensor_summary.temperature }},
+                                {{ results.sensor_summary.humidity }}</p>
+                        </div>
+                    </article>
+
+                    <article class="intelligence-card">
+                        <div class="farmintel-section-tag">Section 3</div>
+                        <div class="card-title">
+                            <i class="fa-solid fa-satellite-dish"></i>
+                            Real-Time Analysis Snapshot
+                        </div>
+                        <p><strong>Soil pH:</strong> {{ results.sensor_summary.ph }}</p>
+                        <p><strong>NPK:</strong> {{ results.sensor_summary.npk }}</p>
+                        <p><strong>Weather:</strong> {{ results.sensor_summary.weather_forecast }}</p>
+                        <p><strong>Disease Status:</strong> {{ results.sensor_summary.disease_status }}</p>
+                    </article>
+                </div>
+
+                <div class="farmintel-block-heading">
+                    <span>Section 3</span>
+                    <h2>Real-Time Analysis</h2>
+                </div>
+                <div class="farmintel-card-grid">
+                    <div class="intelligence-card">
+                        <div class="card-title">
+                            <i class="fa-solid fa-flask"></i>
+                            Soil Analysis
+                        </div>
+                        <p><strong>pH Status:</strong> <span
+                                class="farmintel-indicator {{ results.soil_analysis.ph_color }}">{{
+                                results.soil_analysis.ph_status }}</span></p>
+                        <p><strong>Fertility Score:</strong> {{ results.soil_analysis.fertility_score }}%</p>
+                        <p><strong>Fertility Status:</strong> {{ results.soil_analysis.fertility_status }}</p>
+                        <p>{{ results.soil_analysis.soil_message }}</p>
+                        {% if results.soil_analysis.deficiencies %}
+                        <p><strong>Deficiencies:</strong> {{ results.soil_analysis.deficiencies|join(', ') }}</p>
+                        {% else %}
+                        <p><strong>Deficiencies:</strong> None detected</p>
+                        {% endif %}
+                    </div>
+
+                    <div
+                        class="intelligence-card {{ 'warning' if results.weather.color == 'yellow' else 'danger' if results.weather.color == 'red' else '' }}">
+                        <div class="card-title">
+                            <i class="fa-solid fa-cloud-sun"></i>
+                            Weather Impact
+                        </div>
+                        <p><strong>Risk Level:</strong> <span class="farmintel-indicator {{ results.weather.color }}">{{
+                                results.weather.risk_level }}</span></p>
+                        {% if results.weather.alerts %}
+                        <ul class="action-list">
+                            {% for alert in results.weather.alerts %}
+                            <li>{{ alert }}</li>
+                            {% endfor %}
+                        </ul>
+                        {% else %}
+                        <p>No weather alerts right now.</p>
+                        {% endif %}
+                    </div>
+
+                    <div
+                        class="intelligence-card {{ 'warning' if results.disease.color == 'yellow' else 'danger' if results.disease.color == 'red' else '' }}">
+                        <div class="card-title">
+                            <i class="fa-solid fa-virus"></i>
+                            Disease Risk
+                        </div>
+                        <div class="card-value farmintel-indicator {{ results.disease.color }}">{{ results.disease.level
+                            }}</div>
+                        <p><strong>Risk score:</strong> {{ results.disease.score }}/10</p>
+                        <p>{{ results.disease.summary|capitalize }}.</p>
+                    </div>
+
+                    <div
+                        class="intelligence-card {{ 'warning' if results.irrigation.color == 'yellow' else 'danger' if results.irrigation.color == 'red' else '' }}">
+                        <div class="card-title">
+                            <i class="fa-solid fa-tint"></i>
+                            Irrigation Decision
+                        </div>
+                        <div class="card-value farmintel-indicator {{ results.irrigation.color }}">{{
+                            results.irrigation.decision }}</div>
+                        <p>{{ results.irrigation.reason }}</p>
+                        <p><strong>Advice:</strong> {{ results.irrigation.advice }}</p>
+                    </div>
+                </div>
+
+                <div class="farmintel-block-heading">
+                    <span>Section 4</span>
+                    <h2>AI Decision Engine</h2>
+                </div>
+                <div class="farmintel-card-grid">
+                    <div class="intelligence-card {{ 'danger' if not results.crop_suitability.suitable else '' }}">
+                        <div class="card-title">
+                            <i class="fa-solid fa-seedling"></i>
+                            Crop Suitability
+                        </div>
+                        {% if results.crop_suitability.suitable %}
+                        <div class="card-value farmintel-indicator green">Suitable</div>
+                        <p>{{ results.crop_suitability.reason }}</p>
+                        {% else %}
+                        <div class="card-value farmintel-indicator red">Not Suitable</div>
+                        <p>{{ results.crop_suitability.reason }}</p>
+                        <p><strong>Suggested Alternative:</strong> {{ results.crop_suitability.alternative }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="intelligence-card">
+                        <div class="card-title">
+                            <i class="fa-solid fa-robot"></i>
+                            Best Crop Recommendation
+                        </div>
+                        <div class="card-value farmintel-indicator green">{{ results.ai_decision.best_crop }}</div>
+                        <p><strong>Decision Strength:</strong> {{ results.ai_decision.suitability_label }} ({{
+                            results.ai_decision.score }}/100)</p>
+                        <p><strong>Reason:</strong> {{ results.ai_decision.summary|capitalize }}</p>
+                        <p><strong>Backup Crop:</strong> {{ results.ai_decision.backup_crop }}</p>
+                    </div>
+
+                    <div
+                        class="intelligence-card {{ 'warning' if results.risk_score.color == 'yellow' else 'danger' if results.risk_score.color == 'red' else '' }}">
+                        <div class="card-title">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            Risk Level
+                        </div>
+                        <div class="card-value farmintel-indicator {{ results.risk_score.color }}">{{
+                            results.risk_score.level }}</div>
+                        <p>Risk points: {{ results.risk_score.score }}/15</p>
+                    </div>
+                </div>
+
+                <div class="farmintel-block-heading">
+                    <span>Section 5</span>
+                    <h2>Smart Action Plan</h2>
+                </div>
+                <div class="farmintel-card-grid">
+                    <div class="intelligence-card">
+                        <div class="card-title">
+                            <i class="fa-solid fa-list-check"></i>
+                            Immediate Actions
+                        </div>
+                        <ul class="action-list">
+                            {% for action in results.action_plan.immediate %}
+                            <li>{{ action }}</li>
+                            {% endfor %}
+                        </ul>
+                        <h4>What to Monitor Next</h4>
+                        <ul class="action-list">
+                            {% for action in results.action_plan.monitor %}
+                            <li>{{ action }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
+                    <div class="intelligence-card">
+                        <div class="card-title">
+                            <i class="fa-solid fa-shield-heart"></i>
+                            Smart Advisory
+                        </div>
+                        <p><strong>Irrigation Advice:</strong> {{ results.action_plan.irrigation_advice }}</p>
+                        <p><strong>Disease Prevention:</strong> {{ results.action_plan.disease_prevention }}</p>
+                        <p><strong>Soil Correction:</strong> {{ results.action_plan.soil_correction }}</p>
+                        <h4>Fertilizer Suggestions</h4>
+                        <ul class="action-list">
+                            {% for action in results.action_plan.fertilizer_suggestions %}
+                            <li>{{ action }}</li>
+                            {% endfor %}
+                        </ul>
+                        <h4>What to Avoid</h4>
+                        <ul class="action-list">
+                            {% for action in results.action_plan.avoid %}
+                            <li>{{ action }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="farmintel-block-heading">
+                    <span>Section 6</span>
+                    <h2>Impact</h2>
+                </div>
+                <div class="farmintel-card-grid">
+                    <div class="intelligence-card">
+                        <div class="card-title">
+                            <i class="fa-solid fa-wheat-awn"></i>
+                            Expected Yield
+                        </div>
+                        <div class="card-value">{{ results.impact.expected_yield }}</div>
+                        <p>Projected seasonal output based on current field signals.</p>
+                    </div>
+
+                    <div class="intelligence-card">
+                        <div class="card-title">
+                            <i class="fa-solid fa-indian-rupee-sign"></i>
+                            Profit Estimate
+                        </div>
+                        <div class="card-value">{{ results.impact.profit_estimate }}</div>
+                        <p>Estimated return if current conditions stay close to the present pattern.</p>
+                    </div>
+
+                    <div class="intelligence-card">
+                        <div class="card-title">
+                            <i class="fa-solid fa-chart-column"></i>
+                            Productivity %
+                        </div>
+                        <div class="card-value">{{ results.impact.productivity }}%</div>
+                        <p>Expected farm productivity under the current decision path.</p>
+                    </div>
+
+                    <div
+                        class="intelligence-card {{ 'warning' if results.risk_score.color == 'yellow' else 'danger' if results.risk_score.color == 'red' else '' }}">
+                        <div class="card-title">
+                            <i class="fa-solid fa-chart-pie"></i>
+                            Risk Score
+                        </div>
+                        <div class="card-value farmintel-indicator {{ results.risk_score.color }}">{{
+                            results.impact.risk_score }}/15</div>
+                        <p>Analytics-style merged risk indicator from soil, weather, disease, and crop suitability.</p>
+                    </div>
+                </div>
+
+                <div class="farmintel-block-heading">
+                    <span>Section 7</span>
+                    <h2>Farm Timeline</h2>
+                </div>
+                <div class="intelligence-card">
+                    <div class="card-title">
+                        <i class="fa-solid fa-calendar-days"></i>
+                        Crop Calendar / Next Steps
+                    </div>
+                    <div class="timeline">
+                        {% for item in results.crop_calendar %}
+                        <div class="timeline-item">{{ item }}</div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% else %}
+                <article class="disease-welcome-card farmintel-welcome-card">
+                    <span class="sih-kicker"><i class="fa-solid fa-tower-broadcast"></i> Smart farm system ready</span>
+                    <h2>Generate live sensor readings, then run the smart farm decision engine.</h2>
+                    <p>This page focuses on live monitoring, field analysis, and practical farm decision support using
+                        simulated sensor data and farm conditions.</p>
+                    <div>
+                        <span><i class="fa-solid fa-check"></i> Live sensor feed</span>
+                        <span><i class="fa-solid fa-check"></i> Field analysis and decisions</span>
+                        <span><i class="fa-solid fa-check"></i> Action planning and next steps</span>
+                    </div>
+                </article>
+                {% endif %}
+            </section>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/farm_intelligence.js') }}"></script>
+</body>
+
+</html>

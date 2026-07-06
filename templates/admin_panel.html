@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel | AgriNova</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body.admin-panel-body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(232, 184, 74, 0.22), transparent 24%),
+                radial-gradient(circle at top right, rgba(16, 185, 129, 0.16), transparent 26%),
+                linear-gradient(160deg, #f4f8ef 0%, #eef7f2 48%, #f8faf6 100%);
+            color: #17322b;
+        }
+
+        .admin-shell {
+            width: min(1400px, calc(100% - 32px));
+            margin: 24px auto 36px;
+        }
+
+        .admin-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 22px;
+            padding: 18px 22px;
+            border-radius: 24px;
+            background: rgba(19, 67, 53, 0.92);
+            color: #effbf4;
+            box-shadow: 0 18px 48px rgba(18, 53, 42, 0.16);
+        }
+
+        .admin-topbar a {
+            color: #d9fbe8;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .admin-topbar-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .admin-hero {
+            display: grid;
+            grid-template-columns: 1.35fr 0.95fr;
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+
+        .hero-panel,
+        .hero-side-card,
+        .section-card {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(22, 86, 69, 0.08);
+            border-radius: 26px;
+            box-shadow: 0 16px 40px rgba(30, 73, 57, 0.08);
+        }
+
+        .hero-panel {
+            padding: 28px;
+        }
+
+        .hero-panel .eyebrow,
+        .section-card .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            color: #0f766e;
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .hero-panel h1 {
+            margin: 0 0 12px;
+            font-size: clamp(2rem, 4vw, 3.25rem);
+            line-height: 0.95;
+            color: #143c31;
+        }
+
+        .hero-panel p {
+            margin: 0;
+            max-width: 760px;
+            line-height: 1.7;
+            color: #44665b;
+        }
+
+        .hero-highlights {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            margin-top: 24px;
+        }
+
+        .hero-highlight {
+            padding: 16px;
+            border-radius: 20px;
+            background: linear-gradient(180deg, rgba(232, 246, 236, 0.95), rgba(244, 249, 241, 0.95));
+            border: 1px solid rgba(15, 118, 110, 0.08);
+        }
+
+        .hero-highlight span {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #5e7c72;
+        }
+
+        .hero-highlight strong {
+            display: block;
+            margin-top: 8px;
+            font-size: 1.5rem;
+            color: #143c31;
+        }
+
+        .hero-side-card {
+            padding: 24px;
+        }
+
+        .hero-side-card h2 {
+            margin: 0 0 18px;
+            font-size: 1.2rem;
+        }
+
+        .signal-list {
+            display: grid;
+            gap: 14px;
+        }
+
+        .signal-item {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            align-items: center;
+            padding: 14px 16px;
+            border-radius: 18px;
+            background: #f5faf6;
+        }
+
+        .signal-item strong {
+            color: #143c31;
+        }
+
+        .metric-grid,
+        .insight-grid,
+        .chart-grid,
+        .table-grid {
+            display: grid;
+            gap: 18px;
+            margin-top: 18px;
+        }
+
+        .metric-grid {
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+        }
+
+        .metric-card {
+            padding: 22px;
+            border-radius: 24px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(240, 248, 242, 0.98));
+            border: 1px solid rgba(17, 94, 89, 0.08);
+            box-shadow: 0 14px 32px rgba(30, 73, 57, 0.08);
+        }
+
+        .metric-card i {
+            font-size: 1.1rem;
+            color: #0f766e;
+        }
+
+        .metric-card span {
+            display: block;
+            margin-top: 12px;
+            font-size: 0.85rem;
+            color: #5f7a71;
+        }
+
+        .metric-card strong {
+            display: block;
+            margin-top: 8px;
+            font-size: 1.8rem;
+            color: #143c31;
+        }
+
+        .insight-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .section-card {
+            padding: 24px;
+        }
+
+        .insight-card {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+        }
+
+        .insight-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: white;
+        }
+
+        .insight-card h3 {
+            margin: 2px 0 8px;
+            font-size: 1rem;
+        }
+
+        .insight-card p {
+            margin: 0;
+            color: #4d6b61;
+            line-height: 1.65;
+        }
+
+        .positive {
+            background: linear-gradient(135deg, #16a34a, #0f766e);
+        }
+
+        .warning {
+            background: linear-gradient(135deg, #f59e0b, #ea580c);
+        }
+
+        .info {
+            background: linear-gradient(135deg, #0ea5e9, #2563eb);
+        }
+
+        .neutral {
+            background: linear-gradient(135deg, #64748b, #334155);
+        }
+
+        .chart-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .chart-card {
+            padding: 22px;
+        }
+
+        .chart-card h3,
+        .table-card h3 {
+            margin: 0 0 6px;
+            font-size: 1.1rem;
+        }
+
+        .chart-card p,
+        .table-card p,
+        .priority-list small {
+            margin: 0;
+            color: #5e7c72;
+        }
+
+        .chart-wrap {
+            margin-top: 18px;
+            height: 280px;
+        }
+
+        .table-grid {
+            grid-template-columns: 0.95fr 1.65fr;
+            align-items: start;
+        }
+
+        .priority-list {
+            display: grid;
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .priority-item {
+            padding: 16px;
+            border-radius: 18px;
+            background: #f7faf4;
+            border: 1px solid rgba(20, 60, 49, 0.07);
+        }
+
+        .priority-item strong,
+        .priority-item span {
+            display: block;
+        }
+
+        .priority-item strong {
+            color: #163c31;
+            margin-bottom: 6px;
+        }
+
+        .priority-item span {
+            color: #36564c;
+            margin-bottom: 6px;
+            font-size: 0.94rem;
+        }
+
+        .search-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            align-items: center;
+            margin: 16px 0 14px;
+        }
+
+        .search-row input {
+            width: min(360px, 100%);
+            margin: 0;
+            padding: 12px 14px;
+            border-radius: 14px;
+            border: 1px solid rgba(20, 60, 49, 0.12);
+            background: #fbfdf9;
+        }
+
+        .table-wrap {
+            overflow: auto;
+            border-radius: 18px;
+            border: 1px solid rgba(20, 60, 49, 0.08);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1000px;
+            background: white;
+        }
+
+        th,
+        td {
+            padding: 14px 16px;
+            text-align: left;
+            border-bottom: 1px solid #edf3ee;
+            font-size: 0.92rem;
+        }
+
+        th {
+            background: #f4f8f3;
+            color: #32554a;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        tbody tr:hover {
+            background: #f9fcf8;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .status-strong {
+            background: rgba(22, 163, 74, 0.12);
+            color: #15803d;
+        }
+
+        .status-stable {
+            background: rgba(14, 165, 233, 0.12);
+            color: #0369a1;
+        }
+
+        .status-attention {
+            background: rgba(245, 158, 11, 0.14);
+            color: #b45309;
+        }
+
+        @media (max-width: 1180px) {
+            .admin-hero,
+            .chart-grid,
+            .table-grid,
+            .insight-grid,
+            .metric-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-highlights {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body class="admin-panel-body">
+    <main class="admin-shell">
+        <section class="admin-topbar">
+            <div>
+                <strong>AgriNova Admin</strong>
+                <div>Farmer operations, performance tracking, and intervention planning</div>
+            </div>
+            <div class="admin-topbar-links">
+                <a href="/dashboard"><i class="fa-solid fa-arrow-left"></i> Dashboard</a>
+                <a href="/analytics"><i class="fa-solid fa-chart-column"></i> Analytics</a>
+                <a href="/climate-intelligence"><i class="fa-solid fa-cloud-bolt"></i> Climate</a>
+            </div>
+        </section>
+
+        <section class="admin-hero">
+            <article class="hero-panel">
+                <span class="eyebrow"><i class="fa-solid fa-tractor"></i> Admin control center</span>
+                <h1>Farmer data in one place, with signals you can act on quickly.</h1>
+                <p>This panel combines crop, land, productivity, profit, and risk-monitoring data so an admin can spot which farmers are performing well, which groups need support, and where advisory effort should go next.</p>
+
+                <div class="hero-highlights">
+                    <div class="hero-highlight">
+                        <span>Total Farmers</span>
+                        <strong>{{ overview.total_farmers }}</strong>
+                    </div>
+                    <div class="hero-highlight">
+                        <span>Total Profit</span>
+                        <strong>Rs. {{ "%.0f"|format(overview.total_profit) }}</strong>
+                    </div>
+                    <div class="hero-highlight">
+                        <span>Avg Productivity</span>
+                        <strong>{{ "%.2f"|format(overview.avg_productivity) }}%</strong>
+                    </div>
+                </div>
+            </article>
+
+            <aside class="hero-side-card">
+                <h2>Operations Snapshot</h2>
+                <div class="signal-list">
+                    <div class="signal-item">
+                        <span>Top Crop</span>
+                        <strong>{{ overview.top_crop }}</strong>
+                    </div>
+                    <div class="signal-item">
+                        <span>Dominant Soil</span>
+                        <strong>{{ overview.dominant_soil }}</strong>
+                    </div>
+                    <div class="signal-item">
+                        <span>At-risk Farmers</span>
+                        <strong>{{ overview.low_performance_count }}</strong>
+                    </div>
+                    <div class="signal-item">
+                        <span>Disease Scans</span>
+                        <strong>{{ disease_summary.total_scans }}</strong>
+                    </div>
+                    <div class="signal-item">
+                        <span>Climate Alerts Logged</span>
+                        <strong>{{ climate_summary.high_risk_logs }}</strong>
+                    </div>
+                </div>
+            </aside>
+        </section>
+
+        <section class="metric-grid">
+            <article class="metric-card">
+                <i class="fa-solid fa-layer-group"></i>
+                <span>Total Land Area</span>
+                <strong>{{ "%.2f"|format(overview.total_land_area) }} ac</strong>
+            </article>
+            <article class="metric-card">
+                <i class="fa-solid fa-wallet"></i>
+                <span>Average Income</span>
+                <strong>Rs. {{ "%.0f"|format(overview.avg_income) }}</strong>
+            </article>
+            <article class="metric-card">
+                <i class="fa-solid fa-money-bill-wave"></i>
+                <span>Average Expense</span>
+                <strong>Rs. {{ "%.0f"|format(overview.avg_expense) }}</strong>
+            </article>
+            <article class="metric-card">
+                <i class="fa-solid fa-sack-dollar"></i>
+                <span>Average Profit</span>
+                <strong>Rs. {{ "%.0f"|format(overview.avg_profit) }}</strong>
+            </article>
+            <article class="metric-card">
+                <i class="fa-solid fa-cloud-sun-rain"></i>
+                <span>Avg Climate Risk</span>
+                <strong>{{ "%.2f"|format(climate_summary.avg_risk_score) }}</strong>
+            </article>
+        </section>
+
+        <section class="insight-grid">
+            {% for insight in insights %}
+            <article class="section-card insight-card">
+                <div class="insight-icon {{ insight.severity }}">
+                    <i class="{{ insight.icon }}"></i>
+                </div>
+                <div>
+                    <span class="eyebrow">Insight</span>
+                    <h3>{{ insight.title }}</h3>
+                    <p>{{ insight.detail }}</p>
+                </div>
+            </article>
+            {% endfor %}
+        </section>
+
+        <section class="chart-grid">
+            <article class="section-card chart-card">
+                <span class="eyebrow"><i class="fa-solid fa-seedling"></i> Crop distribution</span>
+                <h3>Crop Spread Across Farmers</h3>
+                <p>Use this to align advisory campaigns, procurement planning, and market communication.</p>
+                <div class="chart-wrap"><canvas id="cropChart"></canvas></div>
+            </article>
+
+            <article class="section-card chart-card">
+                <span class="eyebrow"><i class="fa-solid fa-mountain-sun"></i> Soil distribution</span>
+                <h3>Soil Profile Mix</h3>
+                <p>Soil concentration helps prioritize nutrient strategy and crop suitability programs.</p>
+                <div class="chart-wrap"><canvas id="soilChart"></canvas></div>
+            </article>
+
+            <article class="section-card chart-card">
+                <span class="eyebrow"><i class="fa-solid fa-calendar-days"></i> Season planning</span>
+                <h3>Seasonal Crop Load</h3>
+                <p>Season concentration can shape labor planning, advisory timing, and expected demand peaks.</p>
+                <div class="chart-wrap"><canvas id="seasonChart"></canvas></div>
+            </article>
+
+            <article class="section-card chart-card">
+                <span class="eyebrow"><i class="fa-solid fa-droplet"></i> Irrigation efficiency</span>
+                <h3>Productivity by Irrigation Type</h3>
+                <p>Compare irrigation methods and identify which systems are delivering better outcomes.</p>
+                <div class="chart-wrap"><canvas id="irrigationChart"></canvas></div>
+            </article>
+        </section>
+
+        <section class="table-grid">
+            <article class="section-card table-card">
+                <span class="eyebrow"><i class="fa-solid fa-list-check"></i> Priority follow-up</span>
+                <h3>Farmers Needing Attention</h3>
+                <p>Sorted by the weakest profit, productivity, and yield performance.</p>
+
+                <div class="priority-list">
+                    {% for farmer in priority_farmers %}
+                    <div class="priority-item">
+                        <strong>{{ farmer.name }}</strong>
+                        <span>{{ farmer.crop_name or "No crop data" }} in {{ farmer.village or "Unknown village" }}</span>
+                        <small>Profit: Rs. {{ "%.0f"|format(farmer.profit or 0) }} | Productivity: {{ "%.2f"|format(farmer.productivity or 0) }}% | Yield gap: {{ "%.2f"|format(farmer.yield_gap or 0) }}</small>
+                    </div>
+                    {% endfor %}
+                </div>
+            </article>
+
+            <article class="section-card table-card">
+                <span class="eyebrow"><i class="fa-solid fa-database"></i> Farmer records</span>
+                <h3>Detailed Farmer Table</h3>
+                <p>Search by farmer name, village, crop, soil type, or health signal.</p>
+
+                <div class="search-row">
+                    <input id="farmerSearch" type="text" placeholder="Search farmers, villages, crops, soils...">
+                    <span>{{ farmers|length }} records</span>
+                </div>
+
+                <div class="table-wrap">
+                    <table id="farmersTable">
+                        <thead>
+                            <tr>
+                                <th>Farmer</th>
+                                <th>Location</th>
+                                <th>Crop</th>
+                                <th>Land</th>
+                                <th>Soil / Irrigation</th>
+                                <th>Yield / Acre</th>
+                                <th>Profit</th>
+                                <th>Productivity</th>
+                                <th>Signal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for farmer in farmers %}
+                            <tr>
+                                <td>
+                                    <strong>{{ farmer.name }}</strong><br>
+                                    <small>{{ farmer.email or "No email" }}</small>
+                                </td>
+                                <td>{{ farmer.village or "Unknown" }}, {{ farmer.district or "Unknown" }}</td>
+                                <td>{{ farmer.crop_name or "No crop data" }}<br><small>{{ farmer.season or "Season not set" }}</small></td>
+                                <td>{{ "%.2f"|format(farmer.land_area or 0) }} ac</td>
+                                <td>{{ farmer.soil_type or "N/A" }}<br><small>{{ farmer.irrigation_type or "N/A" }}</small></td>
+                                <td>{{ "%.2f"|format(farmer.yield_per_acre or 0) }}</td>
+                                <td>Rs. {{ "%.0f"|format(farmer.profit or 0) }}<br><small>Margin {{ "%.2f"|format(farmer.profit_margin or 0) }}%</small></td>
+                                <td>{{ "%.2f"|format(farmer.productivity or 0) }}%<br><small>Gap {{ "%.2f"|format(farmer.yield_gap or 0) }}</small></td>
+                                <td>
+                                    {% if farmer.health_signal == "Strong" %}
+                                    <span class="status-pill status-strong">{{ farmer.health_signal }}</span>
+                                    {% elif farmer.health_signal == "Stable" %}
+                                    <span class="status-pill status-stable">{{ farmer.health_signal }}</span>
+                                    {% else %}
+                                    <span class="status-pill status-attention">{{ farmer.health_signal }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+        </section>
+    </main>
+
+    <script>
+        const chartData = {{ chart_data|tojson }};
+
+        function createChart(canvasId, type, labels, data, colors, label) {
+            const ctx = document.getElementById(canvasId);
+            if (!ctx) return;
+
+            new Chart(ctx, {
+                type,
+                data: {
+                    labels,
+                    datasets: [{
+                        label,
+                        data,
+                        backgroundColor: colors,
+                        borderColor: colors,
+                        borderWidth: 1,
+                        borderRadius: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: type === 'doughnut'
+                        }
+                    },
+                    scales: type === 'doughnut' ? {} : {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: '#edf3ee'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        createChart(
+            'cropChart',
+            'bar',
+            chartData.crop_distribution.map(item => item.label),
+            chartData.crop_distribution.map(item => item.total),
+            ['#0f766e', '#16a34a', '#65a30d', '#f59e0b', '#2563eb', '#7c3aed', '#dc2626', '#0891b2'],
+            'Farmers'
+        );
+
+        createChart(
+            'soilChart',
+            'doughnut',
+            chartData.soil_distribution.map(item => item.label),
+            chartData.soil_distribution.map(item => item.total),
+            ['#14532d', '#16a34a', '#84cc16', '#facc15', '#22c55e'],
+            'Soil Types'
+        );
+
+        createChart(
+            'seasonChart',
+            'bar',
+            chartData.season_distribution.map(item => item.label),
+            chartData.season_distribution.map(item => item.total),
+            ['#0ea5e9', '#2563eb', '#7c3aed', '#f97316', '#14b8a6'],
+            'Season Count'
+        );
+
+        createChart(
+            'irrigationChart',
+            'bar',
+            chartData.irrigation_productivity.map(item => item.label),
+            chartData.irrigation_productivity.map(item => item.productivity),
+            ['#15803d', '#0891b2', '#b45309', '#9333ea'],
+            'Average Productivity'
+        );
+
+        const farmerSearch = document.getElementById('farmerSearch');
+        const tableRows = Array.from(document.querySelectorAll('#farmersTable tbody tr'));
+
+        farmerSearch.addEventListener('input', function () {
+            const term = this.value.trim().toLowerCase();
+
+            tableRows.forEach(row => {
+                const matches = row.innerText.toLowerCase().includes(term);
+                row.style.display = matches ? '' : 'none';
+            });
+        });
+    </script>
+</body>
+
+</html>

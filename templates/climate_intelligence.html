@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Climate Intelligence & Crop Protection | AgriSense AI</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .climate-page {
+            background:
+                radial-gradient(circle at top left, rgba(28, 145, 104, 0.18), transparent 28%),
+                radial-gradient(circle at top right, rgba(19, 98, 177, 0.16), transparent 28%),
+                linear-gradient(180deg, #f3fbf7 0%, #eef6fb 100%);
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        .climate-shell {
+            max-width: 1320px;
+            margin: 0 auto;
+        }
+
+        .climate-feature-hero {
+            min-height: 300px;
+            margin-top: 22px;
+            margin-bottom: 26px;
+            padding: 48px;
+            border-radius: 12px;
+            color: #ffffff;
+            background:
+                linear-gradient(90deg, rgba(13, 33, 30, 0.96), rgba(24, 57, 52, 0.74) 48%, rgba(24, 57, 52, 0.18)),
+                url("https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1600&q=80");
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: flex-end;
+            box-shadow: 0 28px 80px rgba(23, 58, 52, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .climate-feature-hero::after {
+            content: "";
+            position: absolute;
+            inset: auto 0 0;
+            height: 5px;
+            background: linear-gradient(90deg, #10b981, #38bdf8, #f59e0b);
+        }
+
+        .climate-feature-hero>div {
+            position: relative;
+            z-index: 1;
+        }
+
+        .climate-status-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .climate-status-badge {
+            width: fit-content;
+            min-height: 32px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #e9fff6;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .climate-status-badge i {
+            color: #34d399;
+            font-size: 11px;
+        }
+
+        .climate-feature-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #d8fff0;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .climate-feature-hero h1 {
+            max-width: 820px;
+            margin: 14px 0 12px;
+            font-size: clamp(38px, 5vw, 64px);
+            line-height: 1.02;
+            letter-spacing: 0;
+            color: #ffffff;
+        }
+
+        .climate-feature-hero p {
+            max-width: 700px;
+            margin: 0;
+            color: rgba(236, 253, 245, 0.92);
+            font-size: 1.02rem;
+            line-height: 1.6;
+        }
+
+        .climate-hero-card,
+        .climate-status-card,
+        .climate-panel,
+        .climate-card,
+        .climate-forecast-card {
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid rgba(18, 87, 123, 0.08);
+            border-radius: 24px;
+            box-shadow: 0 18px 50px rgba(25, 66, 94, 0.09);
+        }
+
+        .climate-hero-card {
+            padding: 34px;
+        }
+
+        .climate-hero-card h1 {
+            margin: 12px 0 14px;
+            font-size: clamp(2rem, 4vw, 3.2rem);
+            line-height: 1.06;
+            color: #153b34;
+        }
+
+        .climate-hero-card p,
+        .climate-status-card p,
+        .climate-card p,
+        .climate-forecast-card p {
+            color: #5d6f76;
+            line-height: 1.65;
+        }
+
+        .climate-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: rgba(27, 135, 91, 0.12);
+            color: #186c4c;
+            font-weight: 700;
+            font-size: 0.88rem;
+        }
+
+        .climate-hero-metrics {
+            margin-top: 24px;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .climate-hero-metric {
+            padding: 16px;
+            border-radius: 18px;
+            background: #f7fbfd;
+            border: 1px solid rgba(21, 88, 120, 0.08);
+        }
+
+        .climate-hero-metric span,
+        .climate-mini-label {
+            display: block;
+            color: #72828b;
+            font-size: 0.88rem;
+            margin-bottom: 8px;
+        }
+
+        .climate-hero-metric strong {
+            font-size: 1.18rem;
+            color: #16302d;
+        }
+
+        .climate-status-card {
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .climate-score-ring {
+            width: 156px;
+            height: 156px;
+            margin: 8px auto 18px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: conic-gradient(var(--ring-color, #2f9e44) calc(var(--risk-score, 0) * 1%), #e9f0f2 0);
+            position: relative;
+        }
+
+        .climate-score-ring::before {
+            content: "";
+            position: absolute;
+            inset: 14px;
+            border-radius: 50%;
+            background: white;
+        }
+
+        .climate-score-ring div {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+
+        .climate-score-ring strong {
+            display: block;
+            font-size: 2rem;
+            color: #173b34;
+        }
+
+        .climate-score-ring span {
+            color: #607178;
+            font-size: 0.9rem;
+        }
+
+        .climate-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.92rem;
+        }
+
+        .risk-low {
+            color: #17633b;
+            background: #dff5e6;
+        }
+
+        .risk-moderate {
+            color: #9a6900;
+            background: #fff1c9;
+        }
+
+        .risk-high {
+            color: #a61e2d;
+            background: #ffd8de;
+        }
+
+        .climate-layout {
+            display: grid;
+            grid-template-columns: 390px minmax(0, 1fr);
+            gap: 22px;
+            margin-top: 22px;
+            align-items: start;
+        }
+
+        .climate-panel {
+            padding: 24px;
+        }
+
+        .climate-form-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        .climate-page label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #244540;
+        }
+
+        .climate-page input,
+        .climate-page select {
+            width: 100%;
+            padding: 13px 14px;
+            border-radius: 14px;
+            border: 1px solid #d6e3e6;
+            background: #fbfdfe;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        .climate-page button {
+            border-radius: 16px;
+            padding: 14px 18px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1b8f63, #1976b8);
+            box-shadow: 0 14px 24px rgba(25, 118, 184, 0.16);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .climate-page button:hover {
+            transform: translateY(-1px);
+        }
+
+        .climate-page button.is-loading {
+            opacity: 0.92;
+            pointer-events: none;
+        }
+
+        .climate-spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.35);
+            border-top-color: white;
+            border-radius: 50%;
+            display: none;
+            animation: climate-spin 0.8s linear infinite;
+        }
+
+        .climate-page button.is-loading .climate-spinner {
+            display: inline-block;
+        }
+
+        @keyframes climate-spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .climate-page small {
+            color: #708086;
+        }
+
+        .climate-results-grid,
+        .climate-metrics-grid,
+        .climate-advisory-grid,
+        .climate-forecast-grid {
+            display: grid;
+            gap: 18px;
+        }
+
+        .climate-results-grid {
+            grid-template-columns: repeat(12, minmax(0, 1fr));
+        }
+
+        .span-12 {
+            grid-column: span 12;
+        }
+
+        .span-8 {
+            grid-column: span 8;
+        }
+
+        .span-4 {
+            grid-column: span 4;
+        }
+
+        .climate-card {
+            padding: 22px;
+        }
+
+        .climate-card h3,
+        .climate-panel h2 {
+            margin: 0 0 10px;
+            color: #193c35;
+        }
+
+        .climate-metrics-grid {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            margin-top: 16px;
+        }
+
+        .climate-metric-card {
+            padding: 18px;
+            border-radius: 18px;
+            background: linear-gradient(180deg, #fbfeff, #f3f8fb);
+            border: 1px solid rgba(24, 95, 120, 0.09);
+        }
+
+        .climate-metric-card i {
+            font-size: 1.1rem;
+            color: #1d7da0;
+            margin-bottom: 10px;
+        }
+
+        .climate-metric-card strong {
+            display: block;
+            font-size: 1.34rem;
+            color: #173c37;
+            margin-bottom: 5px;
+        }
+
+        .climate-alert-list {
+            display: grid;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .climate-alert-item {
+            padding: 14px 16px;
+            border-radius: 16px;
+            border-left: 5px solid #2f9e44;
+            background: #f7fbf8;
+        }
+
+        .climate-alert-item.medium {
+            border-left-color: #d39b09;
+            background: #fff8e5;
+        }
+
+        .climate-alert-item.high {
+            border-left-color: #ef6c00;
+            background: #fff0e7;
+        }
+
+        .climate-alert-item.critical {
+            border-left-color: #d6334a;
+            background: #fff0f2;
+        }
+
+        .climate-alert-item strong {
+            display: block;
+            margin-bottom: 6px;
+            color: #1a3832;
+        }
+
+        .climate-highlight-note {
+            margin-top: 14px;
+            padding: 14px 16px;
+            border-radius: 16px;
+            background: linear-gradient(180deg, #eef7ff, #f7fbff);
+            border: 1px solid rgba(25, 118, 184, 0.12);
+        }
+
+        .climate-highlight-note strong {
+            display: block;
+            margin-bottom: 6px;
+            color: #1a3832;
+        }
+
+        .climate-meta-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .climate-meta-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: #f3f7f8;
+            color: #53666f;
+            font-size: 0.92rem;
+            font-weight: 600;
+        }
+
+        .climate-chart-wrap {
+            height: 320px;
+            margin-top: 14px;
+        }
+
+        .climate-advisory-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            margin-top: 16px;
+        }
+
+        .climate-advisory-tile {
+            padding: 18px;
+            border-radius: 18px;
+            background: #f8fbfc;
+            border: 1px solid rgba(23, 92, 120, 0.08);
+        }
+
+        .climate-advisory-tile strong {
+            display: block;
+            margin-bottom: 8px;
+            color: #194038;
+        }
+
+        .climate-forecast-grid {
+            grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+            margin-top: 16px;
+        }
+
+        .climate-forecast-card {
+            padding: 18px;
+        }
+
+        .climate-forecast-card strong {
+            color: #1b3d37;
+            font-size: 1.05rem;
+        }
+
+        .climate-forecast-card .climate-mini-label {
+            margin-top: 8px;
+            margin-bottom: 4px;
+        }
+
+        .climate-summary-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .climate-summary-chip {
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid rgba(18, 87, 123, 0.08);
+            border-radius: 999px;
+            box-shadow: 0 18px 40px rgba(25, 66, 94, 0.08);
+            padding: 10px 14px;
+            color: #244540;
+            font-size: 0.92rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .page-message {
+            padding: 16px 18px;
+            border-radius: 16px;
+            margin-top: 18px;
+        }
+
+        .page-message.error {
+            background: #fff0f2;
+            color: #8c2432;
+            border: 1px solid #f4c2ca;
+        }
+
+        .climate-empty {
+            padding: 42px 30px;
+            text-align: center;
+            color: #62757c;
+        }
+
+        @media (max-width: 1120px) {
+
+            .climate-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .span-8,
+            .span-4 {
+                grid-column: span 12;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .climate-page {
+                padding: 16px;
+            }
+
+            .climate-feature-hero {
+                padding: 28px 22px;
+                min-height: 260px;
+                margin-bottom: 22px;
+            }
+
+            .climate-hero-metrics,
+            .climate-metrics-grid,
+            .climate-advisory-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body class="sih-feature-body climate-page">
+    <main class="climate-shell">
+        <nav class="sih-topbar">
+            <a href="/dashboard" class="sih-back-link"><i class="fa-solid fa-arrow-left"></i> Dashboard</a>
+            <div>
+                <a href="/farm-intelligence">Smart Farm Decision Engine</a>
+                <a href="/crop-recommendation">Crop Advisory</a>
+                <a href="/market">Market</a>
+            </div>
+        </nav>
+
+        <section class="climate-feature-hero">
+            <div>
+                <div class="climate-status-row">
+                    <span class="climate-status-badge"><i class="fa-solid fa-satellite-dish"></i> Live Open-Meteo
+                        Data</span>
+                    <span class="climate-status-badge"><i class="fa-solid fa-triangle-exclamation"></i> Early Warning
+                        Active</span>
+                    <span class="climate-status-badge"><i class="fa-solid fa-calendar-days"></i> 7-Day Forecast</span>
+                </div>
+                <span class="climate-feature-label"><i class="fa-solid fa-cloud-bolt"></i> Smart Climate
+                    Intelligence</span>
+                <h1>Smart Climate Intelligence</h1>
+                <p>Live weather risk analysis and crop protection guidance for smarter farm decisions.</p>
+            </div>
+        </section>
+
+        {% if report %}
+        <section class="climate-summary-strip">
+            <span class="climate-summary-chip"><i class="fa-solid fa-shield-halved"></i> {{ report.risk.display_label
+                }}</span>
+            <span class="climate-summary-chip"><i class="fa-solid fa-chart-simple"></i> {{ report.confidence.text
+                }}</span>
+        </section>
+        {% endif %}
+
+        <section class="climate-layout">
+            <aside class="climate-panel">
+                <span class="sih-eyebrow">Input Panel</span>
+                <h2>Microclimate Setup</h2>
+                <p>Enter field details to generate a live climate forecast and a crop-specific protection advisory.</p>
+
+                <form method="POST" action="/climate-intelligence" class="climate-form-grid" id="climateForm">
+                    <div>
+                        <label for="location">Location</label>
+                        <input type="text" id="location" name="location" value="{{ form_data.location }}"
+                            placeholder="Enter city or village name" required>
+                    </div>
+
+                    <div>
+                        <label for="crop_name">Crop Name</label>
+                        <input type="text" id="crop_name" name="crop_name" value="{{ form_data.crop_name }}"
+                            placeholder="Example: Rice, Wheat, Tomato" required>
+                    </div>
+
+                    <div>
+                        <label for="crop_stage">Crop Stage</label>
+                        <select id="crop_stage" name="crop_stage" required>
+                            <option value="seedling" {% if form_data.crop_stage=='seedling' %}selected{% endif %}>
+                                Seedling</option>
+                            <option value="growing" {% if form_data.crop_stage=='growing' %}selected{% endif %}>Growing
+                            </option>
+                            <option value="harvesting" {% if form_data.crop_stage=='harvesting' %}selected{% endif %}>
+                                Harvesting</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="soil_type">Soil Type</label>
+                        <input type="text" id="soil_type" name="soil_type" value="{{ form_data.soil_type }}"
+                            placeholder="Example: Loam, Clay, Sandy" required>
+                    </div>
+
+                    <div>
+                        <label for="soil_moisture">Soil Moisture (Optional %)</label>
+                        <input type="number" id="soil_moisture" name="soil_moisture" min="0" max="100" step="0.1"
+                            value="{{ form_data.soil_moisture }}" placeholder="Example: 42">
+                        <small>Leave blank if you do not have a measured moisture value.</small>
+                    </div>
+
+                    <button type="submit" id="climateSubmitBtn">
+                        <span class="climate-spinner" aria-hidden="true"></span>
+                        <i class="fa-solid fa-cloud-bolt" id="climateSubmitIcon"></i>
+                        <span id="climateSubmitText">Run Climate Intelligence</span>
+                    </button>
+                </form>
+
+                {% if error %}
+                <div class="page-message error">
+                    <strong>Live climate request failed.</strong> {{ error }}
+                </div>
+                {% endif %}
+            </aside>
+
+            <section>
+                {% if report %}
+                <div class="climate-results-grid">
+                    <article class="climate-card span-12">
+                        <span class="sih-eyebrow">Live Conditions</span>
+                        <h3>{{ report.location }}</h3>
+                        <p>Generated at {{ report.generated_at }} | Timezone: {{ report.timezone }}</p>
+
+                        <div class="climate-metrics-grid">
+                            <div class="climate-metric-card">
+                                <i class="fa-solid fa-temperature-half"></i>
+                                <strong>{{ report.current.temperature }}&deg;C</strong>
+                                <span>Temperature</span>
+                            </div>
+                            <div class="climate-metric-card">
+                                <i class="fa-solid fa-droplet"></i>
+                                <strong>{{ report.current.humidity }}%</strong>
+                                <span>Humidity</span>
+                            </div>
+                            <div class="climate-metric-card">
+                                <i class="fa-solid fa-cloud-rain"></i>
+                                <strong>{{ report.current.rainfall_probability }}%</strong>
+                                <span>Rainfall Decision Signal</span>
+                            </div>
+                            <div class="climate-metric-card">
+                                <i class="fa-solid fa-wind"></i>
+                                <strong>{{ report.current.wind_speed }} km/h</strong>
+                                <span>Wind Speed</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="climate-card span-4">
+                        <span class="sih-eyebrow">Weather Signal</span>
+                        <h3>{{ report.current.condition }}</h3>
+                        <p>{{ report.risk.summary }}</p>
+                        <div class="climate-highlight-note">
+                            <strong><i class="fa-solid fa-cloud-showers-heavy"></i> Rainfall Decision
+                                Intelligence</strong>
+                            <p>{{ report.rainfall_intelligence.primary_message }}</p>
+                        </div>
+                        <div class="climate-alert-list">
+                            {% for signal in report.risk.signals[:3] %}
+                            <div class="climate-alert-item {{ signal.color }}">
+                                <strong>{{ signal.title }}</strong>
+                                <p>{{ signal.message }}</p>
+                            </div>
+                            {% else %}
+                            <div class="climate-alert-item">
+                                <strong>Stable Conditions</strong>
+                                <p>No major climate stress has been detected in the immediate forecast window.</p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </article>
+
+                    <article class="climate-card span-8">
+                        <span class="sih-eyebrow">Forecast Chart</span>
+                        <h3>7-Day Microclimate Trend</h3>
+                        <p>Track temperature and rainfall probability together to time key field operations.</p>
+                        <div class="climate-chart-wrap">
+                            <canvas id="climateForecastChart"></canvas>
+                        </div>
+                    </article>
+
+                    <article class="climate-card span-12">
+                        <span class="sih-eyebrow">Crop Protection Advisory</span>
+                        <h3>Dynamic Recommendations</h3>
+                        <p>{{ report.advisory.overview }}</p>
+                        <div class="climate-highlight-note">
+                            <strong><i class="fa-solid fa-circle-info"></i> Why This Advice?</strong>
+                            <p>{{ report.advisory.why_this_advice }}</p>
+                        </div>
+                        <div class="climate-advisory-grid">
+                            <div class="climate-advisory-tile">
+                                <strong><i class="fa-solid fa-faucet-drip"></i> Irrigation Advice</strong>
+                                <p>{{ report.advisory.irrigation }}</p>
+                            </div>
+                            <div class="climate-advisory-tile">
+                                <strong><i class="fa-solid fa-flask-vial"></i> Fertilizer Timing</strong>
+                                <p>{{ report.advisory.fertilizer }}</p>
+                            </div>
+                            <div class="climate-advisory-tile">
+                                <strong><i class="fa-solid fa-spray-can-sparkles"></i> Pesticide Timing</strong>
+                                <p>{{ report.advisory.pesticide }}</p>
+                            </div>
+                            <div class="climate-advisory-tile">
+                                <strong><i class="fa-solid fa-wheat-awn-circle-exclamation"></i> Harvesting
+                                    Suggestion</strong>
+                                <p>{{ report.advisory.harvesting }}</p>
+                            </div>
+                            <div class="climate-advisory-tile" style="grid-column: 1 / -1;">
+                                <strong><i class="fa-solid fa-shield-virus"></i> Disease Prevention Tips</strong>
+                                <p>{{ report.advisory.disease_prevention }}</p>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="climate-card span-12">
+                        <span class="sih-eyebrow">5-7 Day Forecast</span>
+                        <h3>Daily Climate Outlook</h3>
+                        <div class="climate-forecast-grid">
+                            {% for day in report.forecast %}
+                            <div class="climate-forecast-card">
+                                <strong>{{ day.label }}</strong>
+                                <p>{{ day.condition }}</p>
+                                <span class="climate-mini-label">Temperature</span>
+                                <p>{{ day.temperature_max }}&deg; / {{ day.temperature_min }}&deg;</p>
+                                <span class="climate-mini-label">Rain Probability</span>
+                                <p>{{ day.rainfall_probability }}%</p>
+                                <span class="climate-mini-label">Wind</span>
+                                <p>{{ day.wind_speed }} km/h</p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </article>
+                </div>
+                {% else %}
+                <div class="climate-panel climate-empty">
+                    <i class="fa-solid fa-cloud-sun-rain" style="font-size: 2.2rem; color: #1a7d75;"></i>
+                    <h3>Live climate analysis will appear here</h3>
+                    <p>Submit a location, crop, stage, and soil details to generate a real-time forecast, early warning
+                        score, and crop protection plan.</p>
+                </div>
+                {% endif %}
+            </section>
+        </section>
+    </main>
+
+    {% if report %}
+    <script>
+        const climateChartContext = document.getElementById('climateForecastChart');
+        if (climateChartContext) {
+            new Chart(climateChartContext, {
+                data: {
+                    labels: {{ report.chart.labels | tojson }},
+        datasets: [
+            {
+                type: 'line',
+                label: 'Max Temperature (C)',
+                data: {{ report.chart.temperature_max | tojson }},
+            borderColor: '#ef6c00',
+            backgroundColor: 'rgba(239, 108, 0, 0.12)',
+            tension: 0.35,
+            yAxisID: 'y'
+                        },
+            {
+                type: 'bar',
+                label: 'Rainfall Probability (%)',
+                data: {{ report.chart.rainfall_probability | tojson }},
+            backgroundColor: 'rgba(25, 118, 184, 0.22)',
+            borderColor: '#1976b8',
+            borderWidth: 1,
+            yAxisID: 'y1'
+                        }
+        ]
+                },
+        options: {
+            responsive: true,
+                maintainAspectRatio: false,
+                    plugins: {
+                legend: {
+                    labels: {
+                        usePointStyle: true
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    position: 'left',
+                        title: {
+                        display: true,
+                            text: 'Temperature (C)'
+                    }
+                },
+                y1: {
+                    position: 'right',
+                        min: 0,
+                            max: 100,
+                                grid: {
+                        drawOnChartArea: false
+                    },
+                    title: {
+                        display: true,
+                            text: 'Rain Probability (%)'
+                    }
+                }
+            }
+        }
+            });
+        }
+    </script>
+    {% endif %}
+    <script>
+        const climateForm = document.getElementById('climateForm');
+        const climateSubmitBtn = document.getElementById('climateSubmitBtn');
+        const climateSubmitText = document.getElementById('climateSubmitText');
+        const climateSubmitIcon = document.getElementById('climateSubmitIcon');
+
+        if (climateForm && climateSubmitBtn && climateSubmitText) {
+            climateForm.addEventListener('submit', function () {
+                climateSubmitBtn.classList.add('is-loading');
+                climateSubmitBtn.setAttribute('disabled', 'disabled');
+                climateSubmitText.textContent = 'Analyzing climate data...';
+                if (climateSubmitIcon) {
+                    climateSubmitIcon.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>

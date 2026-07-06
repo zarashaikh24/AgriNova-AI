@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crop Calendar Planner</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #d9f99d, #86efac, #67e8f9);
+            min-height: 100vh;
+            padding: 40px 20px;
+            color: #123524;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .title {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .title h1 {
+            font-size: 42px;
+            color: #14532d;
+            margin-bottom: 10px;
+        }
+
+        .title p {
+            color: #355e3b;
+            font-size: 16px;
+        }
+
+        .glass-box {
+            background: rgba(255, 255, 255, 0.22);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 24px;
+            padding: 28px;
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.10);
+            margin-bottom: 25px;
+        }
+
+        .glass-box h2 {
+            color: #14532d;
+            margin-bottom: 16px;
+            font-size: 24px;
+        }
+
+        select {
+            width: 100%;
+            padding: 14px;
+            border-radius: 14px;
+            border: 1px solid #cbd5e1;
+            font-size: 15px;
+            margin-bottom: 16px;
+        }
+
+        button {
+            padding: 14px 22px;
+            border: none;
+            border-radius: 14px;
+            background: #166534;
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            background: #14532d;
+        }
+
+        .report-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+            margin-top: 20px;
+        }
+
+        .mini-card {
+            background: rgba(255, 255, 255, 0.28);
+            border-radius: 18px;
+            padding: 18px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.06);
+        }
+
+        .mini-card h3 {
+            font-size: 15px;
+            color: #355e3b;
+            margin-bottom: 8px;
+        }
+
+        .mini-card p {
+            font-size: 22px;
+            font-weight: 700;
+            color: #14532d;
+        }
+
+        .report-line {
+            background: rgba(255, 255, 255, 0.28);
+            border-radius: 14px;
+            padding: 12px 14px;
+            margin-top: 12px;
+            font-size: 15px;
+            color: #1f2937;
+            line-height: 1.8;
+        }
+
+        #result {
+            display: none;
+        }
+
+        @media(max-width:700px) {
+            .report-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .title h1 {
+                font-size: 32px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="title">
+            <h1>📅 Crop Calendar Planner</h1>
+            <p>Select a farmer and fetch crop schedule directly from database records.</p>
+        </div>
+
+        <div class="glass-box">
+            <h2>Select Farmer</h2>
+
+            <select id="farmerSelect">
+                <option value="">Choose Farmer</option>
+                {% for farmer in farmers %}
+                <option value="{{ farmer[0] }}">{{ farmer[1] }} - {{ farmer[2] }}</option>
+                {% endfor %}
+            </select>
+
+            <button onclick="loadCalendar()">Fetch Crop Calendar</button>
+        </div>
+
+        <div class="glass-box" id="result">
+            <h2>Farmer Crop Calendar</h2>
+
+            <div class="report-line"><b>Farmer Name:</b> <span id="farmerName"></span></div>
+
+            <div class="report-grid">
+                <div class="mini-card">
+                    <h3>Crop Name</h3>
+                    <p id="cropName"></p>
+                </div>
+
+                <div class="mini-card">
+                    <h3>Season</h3>
+                    <p id="season"></p>
+                </div>
+
+                <div class="mini-card">
+                    <h3>Sowing Date</h3>
+                    <p id="sowingDate"></p>
+                </div>
+
+                <div class="mini-card">
+                    <h3>Crop Status</h3>
+                    <p id="cropStatus"></p>
+                </div>
+            </div>
+
+            <div class="report-line"><b>Irrigation Schedule:</b> <span id="irrigation"></span></div>
+            <div class="report-line"><b>Fertilizer Plan:</b> <span id="fertilizer"></span></div>
+            <div class="report-line"><b>Expected Harvest Period:</b> <span id="harvest"></span></div>
+            <div class="report-line"><b>Farmer Tips:</b> <span id="tips"></span></div>
+        </div>
+    </div>
+
+    <script>
+        async function loadCalendar() {
+            let farmerId = document.getElementById("farmerSelect").value;
+
+            if (farmerId === "") {
+                alert("Please select a farmer first.");
+                return;
+            }
+
+            let response = await fetch(`/get_calendar/${farmerId}`);
+            let data = await response.json();
+
+            if (data.error) {
+                alert(data.error);
+                return;
+            }
+
+            document.getElementById("result").style.display = "block";
+
+            document.getElementById("farmerName").innerText = data.farmer_name;
+            document.getElementById("cropName").innerText = data.crop_name;
+            document.getElementById("season").innerText = data.season;
+            document.getElementById("sowingDate").innerText = data.sowing_date;
+            document.getElementById("cropStatus").innerText = data.crop_status;
+            document.getElementById("irrigation").innerText = data.irrigation;
+            document.getElementById("fertilizer").innerText = data.fertilizer;
+            document.getElementById("harvest").innerText = data.harvest;
+            document.getElementById("tips").innerText = data.tips;
+        }
+    </script>
+
+</body>
+
+</html>

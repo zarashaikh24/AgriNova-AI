@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmer Productivity - Sign Up</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="auth-page">
+    <main class="auth-shell auth-shell-signup">
+        <section class="auth-top-brand">
+            <a href="/dashboard" class="auth-brand auth-brand-stack">
+                <span class="auth-brand-icon auth-brand-icon-hero"><i class="fa-solid fa-seedling"></i></span>
+                <strong>AgriNova</strong>
+                <small>Smart Agriculture Platform</small>
+            </a>
+        </section>
+
+        <section class="auth-content-grid auth-content-grid-single">
+            <section class="auth-panel">
+            <div class="auth-card">
+                <div class="auth-card-head">
+                    <span class="auth-eyebrow">New Account</span>
+                    <h2>Create Account</h2>
+                    <p>Set up your login details and start using the platform.</p>
+                </div>
+
+                <form action="/signup" method="POST" class="auth-form">
+                    <label for="name">Full Name</label>
+                    <div class="auth-input-wrap">
+                        <i class="fa-solid fa-user"></i>
+                        <input id="name" type="text" name="name" placeholder="Enter your full name" required>
+                    </div>
+
+                    <label for="signup-email">Email Address</label>
+                    <div class="auth-input-wrap">
+                        <i class="fa-solid fa-envelope"></i>
+                        <input id="signup-email" type="email" name="email" placeholder="Enter your email" required>
+                    </div>
+
+                    <label for="signup-password">Password</label>
+                    <div class="auth-input-wrap">
+                        <i class="fa-solid fa-lock"></i>
+                        <input id="signup-password" type="password" name="password" placeholder="Create a password"
+                            required>
+                    </div>
+
+                    <label for="confirm">Confirm Password</label>
+                    <div class="auth-input-wrap">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <input id="confirm" type="password" name="confirm" placeholder="Confirm your password" required>
+                    </div>
+
+                    <button type="submit" class="auth-submit-btn">Sign Up</button>
+
+                    <p class="auth-switch">Already have an account? <a href="/login">Login here</a></p>
+                </form>
+            </div>
+            </section>
+        </section>
+    </main>
+</body>
+
+</html>

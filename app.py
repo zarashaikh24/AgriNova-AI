@@ -56,7 +56,7 @@ except ImportError:
 
 app = Flask(__name__)
 
-WEATHER_API_KEY = os.getenv("WEATHER_API_KEY", "2c3e3b7d3bc12887a8abeb37f52eedea")
+WEATHER_API_KEY = os.getenv("WEATHER_API_KEY", "")
 DISEASE_UPLOAD_FOLDER = os.path.join("static", "uploads", "disease_scans")
 ALLOWED_IMAGE_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
 PLANT_MODEL_PATH = os.path.join("models", "plant_disease_model.keras")
@@ -490,6 +490,9 @@ def fetch_admin_panel_data():
 
 
 def fetch_weather_api(location):
+    if not WEATHER_API_KEY:
+        return None
+
     current_url = (
         "https://api.openweathermap.org/data/2.5/weather"
         f"?q={location}&appid={WEATHER_API_KEY}&units=metric"
@@ -1796,6 +1799,29 @@ def fetch_disease_scan_history(farmer_id=None, limit=5):
     return rows
 
 # Home Page
+@app.route('/health')
+def health():
+    return jsonify({"status": "healthy"})
+
+
+@app.route('/api/current-weather')
+def current_weather_api():
+    city = request.args.get('city', '').strip()
+    if not city:
+        return jsonify({"error": "City is required"}), 400
+
+    weather = fetch_weather_api(city)
+    if not weather:
+        return jsonify({"error": "Live weather is currently unavailable"}), 503
+
+    return jsonify({
+        "temperature": weather["temperature"],
+        "humidity": weather["humidity"],
+        "wind_speed": weather.get("wind_speed") or 0,
+        "condition": weather.get("condition") or "Current weather"
+    })
+
+
 @app.route('/')
 def home():
     return redirect(url_for('login'))

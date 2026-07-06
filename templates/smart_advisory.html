@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Advisory | AgriSense AI</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="sih-feature-body">
+    <main class="sih-feature-page smart-advisory-page">
+        <nav class="sih-topbar">
+            <a href="/dashboard" class="sih-back-link"><i class="fa-solid fa-arrow-left"></i> Dashboard</a>
+            <div>
+                <a href="/weather">Weather</a>
+                <a href="/market">Market</a>
+                <a href="/analytics">Analytics</a>
+                <a href="/crop-recommendation">Crop Advisory</a>
+            </div>
+        </nav>
+
+        <section class="smart-advisory-hero">
+            <div>
+                {% if system_status %}
+                <span class="smart-system-status"><i class="fa-solid fa-circle"></i> System Status: {{ system_status
+                    }}</span>
+                {% endif %}
+                <span class="sih-kicker"><i class="fa-solid fa-lightbulb"></i> Smart advisory</span>
+                <h1>What should the farmer do today?</h1>
+                <p>Live weather and farm records are converted into one clear daily farming decision.</p>
+            </div>
+        </section>
+
+        {% if error %}
+        <section class="smart-main-card">
+            <div class="sih-advisory-card">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <div>
+                    <strong>Smart Advisory unavailable</strong>
+                    <p>{{ error }}</p>
+                </div>
+            </div>
+        </section>
+        {% else %}
+        <section class="smart-layout">
+            <aside class="smart-control-panel">
+                <form method="GET" action="/smart_advisory">
+                    <div class="smart-control-title">
+                        <span>Farmer Profile</span>
+                        <strong>Refresh live advisory</strong>
+                    </div>
+
+                    <label for="farmer_id">Farmer</label>
+                    <select id="farmer_id" name="farmer_id">
+                        {% for item in farmers %}
+                        <option value="{{ item.farmer_id }}" {% if item.farmer_id==selected_farmer_id %}selected{% endif
+                            %}>
+                            {{ item.name }} - {{ item.location }}
+                        </option>
+                        {% endfor %}
+                    </select>
+
+                    <button class="sih-action-btn" type="submit">
+                        <i class="fa-solid fa-rotate"></i>
+                        Refresh Advisory
+                    </button>
+                </form>
+
+                <div class="smart-context-panel">
+                    <div class="smart-panel-title">
+                        <span>Farm Context</span>
+                        <h2>{{ farmer.crop_name }}</h2>
+                    </div>
+
+                    <dl>
+                        <div>
+                            <dt>Farmer</dt>
+                            <dd>{{ farmer.name }}</dd>
+                        </div>
+                        <div>
+                            <dt>Location</dt>
+                            <dd>{{ farmer.location }}</dd>
+                        </div>
+                        <div>
+                            <dt>Crop</dt>
+                            <dd>{{ farmer.crop_name }} / {{ farmer.season }}</dd>
+                        </div>
+                        <div>
+                            <dt>Soil</dt>
+                            <dd>{{ farmer.soil_type }}</dd>
+                        </div>
+                        <div>
+                            <dt>Land</dt>
+                            <dd>{{ farmer.land_area }} acres</dd>
+                        </div>
+                        <div>
+                            <dt>Irrigation</dt>
+                            <dd>{{ farmer.irrigation_type }}</dd>
+                        </div>
+                        <div>
+                            <dt>Moisture</dt>
+                            <dd>{{ farmer.moisture_level }}</dd>
+                        </div>
+                    </dl>
+                </div>
+            </aside>
+
+            <section class="smart-decision-area">
+                <article class="smart-main-card {{ advisory.priority_level|lower }}">
+                    <div class="smart-main-header">
+                        <span class="smart-decision-label">Today&apos;s Decision</span>
+                        <span class="smart-time"><i class="fa-regular fa-clock"></i> Last updated: {{ last_updated
+                            }}</span>
+                    </div>
+
+                    <div class="smart-action-title-row">
+                        <h2>Recommended Action</h2>
+                        <span class="smart-priority-pill {{ advisory.priority_level|lower }}">
+                            {{ advisory.priority_level }} Priority
+                        </span>
+                    </div>
+
+                    <p class="smart-action-text">{{ advisory.recommended_action }}</p>
+                    <div class="smart-confidence {{ advisory.confidence_level }}">
+                        Confidence: {{ advisory.confidence_score }}%
+                    </div>
+
+                    <div class="smart-explain-grid">
+                        <div>
+                            <span>Why this recommendation?</span>
+                            <p>{{ advisory.reason_summary }}</p>
+                        </div>
+                        <div>
+                            <span>Best time to act</span>
+                            <p>{{ advisory.best_time_to_act }}</p>
+                        </div>
+                    </div>
+                </article>
+
+                <div class="smart-weather-strip">
+                    <div>
+                        <i class="fa-solid fa-temperature-half"></i>
+                        <span>Temperature</span>
+                        <strong>{{ weather_display.temperature }}</strong>
+                    </div>
+                    <div>
+                        <i class="fa-solid fa-droplet"></i>
+                        <span>Humidity</span>
+                        <strong>{{ weather_display.humidity }}</strong>
+                    </div>
+                    <div>
+                        <i class="fa-solid fa-cloud-rain"></i>
+                        <span>Rainfall</span>
+                        <strong>{{ weather_display.rainfall }}</strong>
+                    </div>
+                </div>
+
+                <div class="smart-advice-grid-clean">
+                    <article>
+                        <div class="smart-card-top">
+                            <i class="fa-solid fa-faucet-drip"></i>
+                            <em class="status-{{ advisory.irrigation_status|lower|replace(' ', '-') }}">{{
+                                advisory.irrigation_status }}</em>
+                        </div>
+                        <span>Irrigation Advice</span>
+                        <p>{{ advisory.irrigation_advice }}</p>
+                    </article>
+
+                    <article>
+                        <div class="smart-card-top">
+                            <i class="fa-solid fa-flask-vial"></i>
+                            <em class="status-{{ advisory.fertilizer_status|lower|replace(' ', '-') }}">{{
+                                advisory.fertilizer_status }}</em>
+                        </div>
+                        <span>Fertilizer Suggestion</span>
+                        <p>{{ advisory.fertilizer_advice }}</p>
+                    </article>
+
+                    <article class="warning">
+                        <div class="smart-card-top">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            <em class="status-{{ advisory.weather_status|lower|replace(' ', '-') }}">{{
+                                advisory.weather_status }}</em>
+                        </div>
+                        <span>Weather Warning</span>
+                        <p>{{ advisory.weather_warning }}</p>
+                    </article>
+                </div>
+            </section>
+        </section>
+        {% endif %}
+    </main>
+</body>
+
+</html>

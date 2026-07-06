@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Decision Engine | AgriSense AI</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="sih-feature-body">
+    <main class="sih-feature-page">
+        <nav class="sih-topbar">
+            <a href="/dashboard" class="sih-back-link"><i class="fa-solid fa-arrow-left"></i> Dashboard</a>
+            <div>
+                <a href="/weather">Weather</a>
+                <a href="/market">Market</a>
+                <a href="/analytics">Analytics</a>
+                <a href="/crop-recommendation">Crop Advisory</a>
+            </div>
+        </nav>
+
+        <section class="sih-feature-hero decision">
+            <div>
+                <span class="sih-kicker"><i class="fa-solid fa-robot"></i> AI decision engine</span>
+                <h1>Smart Farming Advisory Console</h1>
+                <p>Combine live weather, soil type, and season to produce a complete crop, irrigation, fertilizer,
+                    disease, and market action plan.</p>
+            </div>
+            <div class="sih-hero-stat">
+                <span>Advisory Status</span>
+                <strong id="decisionSignal">Ready</strong>
+                <small>Weather-aware recommendation logic</small>
+            </div>
+        </section>
+
+        <section class="sih-form-layout">
+            <div class="sih-pro-form">
+                <div class="sih-form-header">
+                    <span class="sih-eyebrow">Decision Inputs</span>
+                    <h2>Generate Advisory</h2>
+                    <p>Enter location and farm context to receive a complete AI-style farming report.</p>
+                </div>
+
+                <div class="sih-field-grid three">
+                    <div class="sih-field">
+                        <label for="city"><i class="fa-solid fa-location-dot"></i> City</label>
+                        <input type="text" id="city" placeholder="Enter City">
+                    </div>
+
+                    <div class="sih-field">
+                        <label for="soil"><i class="fa-solid fa-layer-group"></i> Soil Type</label>
+                        <select id="soil">
+                            <option value="">Select Soil Type</option>
+                            <option value="Loamy">Loamy</option>
+                            <option value="Sandy">Sandy</option>
+                            <option value="Clay">Clay</option>
+                        </select>
+                    </div>
+
+                    <div class="sih-field">
+                        <label for="season"><i class="fa-solid fa-calendar-days"></i> Season</label>
+                        <select id="season">
+                            <option value="">Select Season</option>
+                            <option value="Kharif">Kharif</option>
+                            <option value="Rabi">Rabi</option>
+                            <option value="Zaid">Zaid</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button class="sih-action-btn" type="button" onclick="getDecision()">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    Get Full Advisory
+                </button>
+            </div>
+
+            <aside class="sih-guidance-panel">
+                <h2>Advisory Output</h2>
+                <div class="sih-check-row"><i class="fa-solid fa-cloud-sun-rain"></i><span>Weather alert and disease
+                        risk</span></div>
+                <div class="sih-check-row"><i class="fa-solid fa-seedling"></i><span>Recommended crop and reason</span>
+                </div>
+                <div class="sih-check-row"><i class="fa-solid fa-droplet"></i><span>Irrigation and fertilizer
+                        plan</span></div>
+                <div class="sih-check-row"><i class="fa-solid fa-sack-dollar"></i><span>Market and final action
+                        plan</span></div>
+            </aside>
+        </section>
+
+        <section class="sih-ai-result" id="result"></section>
+    </main>
+
+    <script>
+        function infoBlock(icon, title, lines) {
+            return "<article class='sih-ai-card'>" +
+                "<i class='fa-solid " + icon + "'></i>" +
+                "<div><strong>" + title + "</strong><p>" + lines.join("<br>") + "</p></div>" +
+                "</article>";
+        }
+
+        async function getDecision() {
+            const city = document.getElementById("city").value;
+            const soil = document.getElementById("soil").value;
+            const season = document.getElementById("season").value;
+            const resultBox = document.getElementById("result");
+
+            if (city === "" || soil === "" || season === "") {
+                resultBox.style.display = "grid";
+                resultBox.innerHTML = infoBlock("fa-circle-exclamation", "Missing Inputs", ["Please fill all fields properly."]);
+                document.getElementById("decisionSignal").innerText = "Input Needed";
+                return;
+            }
+
+            const url = "/api/current-weather?city=" + encodeURIComponent(city);
+
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+
+                if (!response.ok) {
+                    resultBox.style.display = "grid";
+                    resultBox.innerHTML = infoBlock("fa-location-crosshairs", "City Not Found", ["Please check the spelling and try again."]);
+                    document.getElementById("decisionSignal").innerText = "Not Found";
+                    return;
+                }
+
+                const temp = data.temperature;
+                const humidity = data.humidity;
+                const wind = data.wind_speed;
+                const weather = data.condition.toLowerCase();
+
+                let crop = "";
+                let cropReason = "";
+                let irrigationAdvice = "";
+                let fertilizerAdvice = "";
+                let diseaseRisk = "";
+                let marketAdvice = "";
+                let sowingAdvice = "";
+                let weatherAlert = "";
+                let finalPlan = "";
+
+                if (soil == "Clay" && season == "Kharif" && temp >= 20 && temp <= 32) {
+                    crop = "Rice";
+                    cropReason = "Clay soil retains water well and current temperature is suitable for paddy cultivation during Kharif season.";
+                    irrigationAdvice = "Maintain standing water in the early stage, but avoid unnecessary irrigation if rainfall is expected.";
+                    fertilizerAdvice = "Use nitrogen in split doses with balanced phosphorus and potassium.";
+                    sowingAdvice = "Start sowing or transplantation in the early rainy phase.";
+                    marketAdvice = "Rice demand is generally stable. Monitor local mandi rates before harvest.";
+                }
+                else if (soil == "Loamy" && season == "Rabi" && temp >= 15 && temp <= 26) {
+                    crop = "Wheat";
+                    cropReason = "Loamy soil and moderate cool temperature are highly suitable for wheat cultivation in Rabi season.";
+                    irrigationAdvice = "Irrigate during crown root initiation, flowering, and grain filling stages.";
+                    fertilizerAdvice = "Apply phosphorus before sowing and nitrogen in two stages.";
+                    sowingAdvice = "Best sowing period is October to November.";
+                    marketAdvice = "Wheat market is usually steady. Storage can help if prices are temporarily low.";
+                }
+                else if (soil == "Sandy" && season == "Kharif" && temp >= 25 && temp <= 35) {
+                    crop = "Maize";
+                    cropReason = "Sandy soil with warm temperature supports maize growth, especially with proper nutrient management.";
+                    irrigationAdvice = "Provide irrigation at knee-high, tasseling, and grain filling stages.";
+                    fertilizerAdvice = "Use balanced NPK with nitrogen top dressing after early growth.";
+                    sowingAdvice = "Sow at the beginning of the monsoon for better establishment.";
+                    marketAdvice = "Maize prices may fluctuate. Compare mandi and wholesale buyers.";
+                }
+                else if (soil == "Sandy" && season == "Zaid" && temp >= 30) {
+                    crop = "Millet";
+                    cropReason = "Millet is heat tolerant and performs better than water-intensive crops in hot and dry conditions.";
+                    irrigationAdvice = "Use light irrigation only when needed. Avoid overwatering.";
+                    fertilizerAdvice = "Add compost and moderate nitrogen for better productivity.";
+                    sowingAdvice = "Choose early summer sowing and maintain spacing for moisture conservation.";
+                    marketAdvice = "Millet has increasing demand in health and urban markets.";
+                }
+                else if (soil == "Loamy" && temp >= 20 && temp <= 35) {
+                    crop = "Sugarcane";
+                    cropReason = "Loamy soil supports strong root development and the temperature range is suitable for sugarcane growth.";
+                    irrigationAdvice = "Maintain regular irrigation, especially in summer months.";
+                    fertilizerAdvice = "Use organic manure and nitrogen in multiple stages.";
+                    sowingAdvice = "Plant in spring or early suitable seasonal window depending on local practice.";
+                    marketAdvice = "Sugarcane profits depend on mill linkage and transport planning.";
+                }
+                else {
+                    crop = "Vegetables";
+                    cropReason = "Current combination is more suitable for flexible short-duration vegetable cultivation.";
+                    irrigationAdvice = "Use frequent light irrigation depending on crop type.";
+                    fertilizerAdvice = "Use compost with balanced fertilizer based on crop stage.";
+                    sowingAdvice = "Choose seasonal vegetables that suit local demand.";
+                    marketAdvice = "Vegetables can give quick returns if sold fresh in nearby markets.";
+                }
+
+                if (temp > 35) {
+                    weatherAlert = "High temperature alert. Heat stress may affect crop growth. Use mulching and timely irrigation.";
+                    document.getElementById("decisionSignal").innerText = "Heat Risk";
+                }
+                else if (weather.includes("rain")) {
+                    weatherAlert = "Rain expected. Avoid extra irrigation and improve field drainage if needed.";
+                    document.getElementById("decisionSignal").innerText = "Rain Alert";
+                }
+                else if (humidity > 80) {
+                    weatherAlert = "High humidity alert. Fungal disease risk may increase. Monitor leaves regularly.";
+                    document.getElementById("decisionSignal").innerText = "Disease Risk";
+                }
+                else {
+                    weatherAlert = "Weather is currently favorable for regular farming operations.";
+                    document.getElementById("decisionSignal").innerText = "Favorable";
+                }
+
+                if (humidity > 80) {
+                    diseaseRisk = "High fungal disease risk. Check for leaf spots, mildew, and root rot symptoms.";
+                }
+                else if (temp > 33 && wind < 3) {
+                    diseaseRisk = "Moderate heat stress risk. Watch for leaf curling and moisture loss.";
+                }
+                else {
+                    diseaseRisk = "Low immediate disease risk under current conditions.";
+                }
+
+                if (soil == "Clay") {
+                    fertilizerAdvice += " Soil management tip: ensure drainage to avoid waterlogging.";
+                }
+                else if (soil == "Sandy") {
+                    fertilizerAdvice += " Soil management tip: add organic matter to improve water retention.";
+                }
+                else if (soil == "Loamy") {
+                    fertilizerAdvice += " Soil management tip: maintain fertility with compost and crop rotation.";
+                }
+
+                finalPlan = "Recommended action: cultivate " + crop + ", follow the irrigation and fertilizer guidance, monitor disease risk, and check market price before harvest or sale.";
+
+                resultBox.style.display = "grid";
+                resultBox.innerHTML =
+                    infoBlock("fa-location-dot", "Location & Weather", [
+                        "<b>Location:</b> " + city,
+                        "<b>Temperature:</b> " + temp + " C",
+                        "<b>Humidity:</b> " + humidity + "%",
+                        "<b>Wind Speed:</b> " + wind + " m/s",
+                        "<b>Weather:</b> " + data.condition
+                    ]) +
+                    infoBlock("fa-wheat-awn", "Recommended Crop: " + crop, [
+                        cropReason
+                    ]) +
+                    infoBlock("fa-droplet", "Irrigation, Fertilizer & Sowing", [
+                        "<b>Irrigation:</b> " + irrigationAdvice,
+                        "<b>Fertilizer:</b> " + fertilizerAdvice,
+                        "<b>Sowing:</b> " + sowingAdvice
+                    ]) +
+                    infoBlock("fa-triangle-exclamation", "Risk Alerts", [
+                        "<b>Weather Alert:</b> " + weatherAlert,
+                        "<b>Disease Risk:</b> " + diseaseRisk
+                    ]) +
+                    infoBlock("fa-hand-holding-dollar", "Market & Final Plan", [
+                        "<b>Market Advice:</b> " + marketAdvice,
+                        "<b>Final Action:</b> " + finalPlan
+                    ]);
+            }
+            catch (error) {
+                resultBox.style.display = "grid";
+                resultBox.innerHTML = infoBlock("fa-wifi", "Error Fetching Weather Data", ["Please check your internet connection or API availability."]);
+                document.getElementById("decisionSignal").innerText = "API Error";
+            }
+        }
+    </script>
+</body>
+
+</html>

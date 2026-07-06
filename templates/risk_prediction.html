@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Risk Prediction | AgriSense AI</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="sih-feature-body">
+    <main class="sih-feature-page risk-page">
+        <nav class="sih-topbar">
+            <a href="/dashboard" class="sih-back-link"><i class="fa-solid fa-arrow-left"></i> Dashboard</a>
+            <div>
+                <a href="/weather">Weather</a>
+                <a href="/smart_advisory">Smart Advisory</a>
+                <a href="/analytics">Analytics</a>
+                <a href="/crop-recommendation">Crop Advisory</a>
+            </div>
+        </nav>
+
+        <section class="risk-hero">
+            <div>
+                {% if system_status %}
+                <span class="risk-live-status"><i class="fa-solid fa-circle"></i> {{ system_status }}</span>
+                {% endif %}
+                <span class="sih-kicker"><i class="fa-solid fa-shield-halved"></i> Risk Prediction</span>
+                <h1>How risky is the farm today?</h1>
+                <p>Live weather and farm conditions are analyzed to predict crop and field risk in real time.</p>
+            </div>
+        </section>
+
+        {% if error %}
+        <section class="risk-summary-card">
+            <div class="sih-advisory-card">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <div>
+                    <strong>Risk Prediction unavailable</strong>
+                    <p>{{ error }}</p>
+                </div>
+            </div>
+        </section>
+        {% else %}
+        <section class="risk-layout">
+            <aside class="risk-side">
+                <form class="risk-control-card" method="GET" action="/risk_prediction">
+                    <div class="risk-card-title">
+                        <span>Farm Selector</span>
+                        <strong>Live risk profile</strong>
+                    </div>
+
+                    <label for="farmer_id">Farmer</label>
+                    <select id="farmer_id" name="farmer_id">
+                        {% for item in farmers %}
+                        <option value="{{ item.farmer_id }}" {% if item.farmer_id==selected_farmer_id %}selected{% endif
+                            %}>
+                            {{ item.name }} - {{ item.location }}
+                        </option>
+                        {% endfor %}
+                    </select>
+
+                    <button class="risk-refresh-btn" type="submit">
+                        <i class="fa-solid fa-rotate"></i>
+                        Refresh Risk Analysis
+                    </button>
+                </form>
+
+                <article class="risk-context-card">
+                    <div class="risk-card-title">
+                        <span>Farm Context</span>
+                        <strong>{{ farmer.crop_name or "Crop profile" }}</strong>
+                    </div>
+
+                    <dl>
+                        <div>
+                            <dt>Farmer</dt>
+                            <dd>{{ farmer.name }}</dd>
+                        </div>
+                        <div>
+                            <dt>Location</dt>
+                            <dd>{{ farmer.location }}</dd>
+                        </div>
+                        <div>
+                            <dt>Crop</dt>
+                            <dd>{{ farmer.crop_name or "Not set" }}</dd>
+                        </div>
+                        <div>
+                            <dt>Season</dt>
+                            <dd>{{ farmer.season or "Not set" }}</dd>
+                        </div>
+                        <div>
+                            <dt>Stage</dt>
+                            <dd>{{ farmer.crop_stage or "Active" }}</dd>
+                        </div>
+                        <div>
+                            <dt>Soil</dt>
+                            <dd>{{ farmer.soil_type or "Not set" }}</dd>
+                        </div>
+                        <div>
+                            <dt>Land</dt>
+                            <dd>{{ farmer.land_area or "0" }} acres</dd>
+                        </div>
+                        <div>
+                            <dt>Irrigation</dt>
+                            <dd>{{ farmer.irrigation_type or "Not set" }}</dd>
+                        </div>
+                    </dl>
+                </article>
+            </aside>
+
+            <section class="risk-main">
+                <article class="risk-summary-card {{ risk.risk_level|lower }}">
+                    <div class="risk-summary-copy">
+                        <div class="risk-main-header">
+                            <span>Current Farm Risk</span>
+                            <em><i class="fa-regular fa-clock"></i> Updated: {{ last_updated }}</em>
+                        </div>
+
+                        <div class="risk-score-row">
+                            <div>
+                                <strong>{{ risk.risk_score }}/100</strong>
+                                <span class="risk-level-badge {{ risk.risk_level|lower }}">
+                                    {{ risk.risk_level }} Risk
+                                </span>
+                                <span class="risk-urgency-pill {{ risk.risk_level|lower }}">
+                                    {{ risk.urgency_display }}
+                                </span>
+                            </div>
+                            <p>{{ risk.main_risk_message }}</p>
+                        </div>
+
+                        <div class="risk-explain-grid">
+                            <div>
+                                <span>Why this level?</span>
+                                <p>{{ risk.reason_summary }}</p>
+                            </div>
+                            <div>
+                                <span>Best time to monitor</span>
+                                <p>{{ risk.best_time_to_monitor }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="risk-meter-card">
+                        <div class="risk-ring {{ risk.risk_level|lower }}" style="--score: {{ risk.risk_score }};">
+                            <div>
+                                <strong>{{ risk.risk_score }}<small>/100</small></strong>
+                                <span>risk score</span>
+                            </div>
+                        </div>
+                        <p>{{ risk.risk_level }} Risk</p>
+                        <small>{{ risk.data_confidence }}</small>
+                    </div>
+                </article>
+
+                <div class="risk-condition-grid">
+                    <article>
+                        <i class="fa-solid fa-temperature-half"></i>
+                        <span>Temperature</span>
+                        <strong>{{ weather_display.temperature }}</strong>
+                    </article>
+                    <article>
+                        <i class="fa-solid fa-droplet"></i>
+                        <span>Humidity</span>
+                        <strong>{{ weather_display.humidity }}</strong>
+                    </article>
+                    <article>
+                        <i class="fa-solid fa-cloud-rain"></i>
+                        <span>Rainfall</span>
+                        <strong>{{ weather_display.rainfall }}</strong>
+                    </article>
+                    <article>
+                        <i class="fa-solid fa-gauge-simple-high"></i>
+                        <span>Soil Moisture</span>
+                        <strong>{{ farmer.moisture_level }}</strong>
+                    </article>
+                </div>
+
+                <section class="risk-insight-grid">
+                    <article class="risk-action-card {{ risk.risk_level|lower }}">
+                        <div class="risk-card-title">
+                            <span>Recommended Mitigation</span>
+                            <strong>What should the farmer do now?</strong>
+                        </div>
+                        <p>{{ risk.recommended_mitigation }}</p>
+                    </article>
+
+                    <article class="risk-driver-card">
+                        <span>Top Concern Today</span>
+                        <strong>{{ risk.primary_risk_driver }}</strong>
+                        <p>{{ risk.top_concern_summary }}</p>
+                        <small>{{ weather_display.condition }} | Wind {{ weather_display.wind_speed }} | {{
+                            previous_pattern }}</small>
+                    </article>
+                </section>
+
+                <section class="risk-factor-section">
+                    <div class="risk-section-heading">
+                        <div>
+                            <span>Risk Factors</span>
+                            <h2>What is increasing the risk?</h2>
+                        </div>
+                    </div>
+
+                    <div class="risk-factor-grid">
+                        {% for factor in risk.risk_factors %}
+                        <article class="{{ factor.severity|lower }}">
+                            <div>
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                                <em>{{ factor.severity }}</em>
+                            </div>
+                            <strong>{{ factor.title }}</strong>
+                            <p>{{ factor.reason }}</p>
+                        </article>
+                        {% endfor %}
+                    </div>
+                </section>
+            </section>
+        </section>
+        {% endif %}
+    </main>
+
+    <script>
+        const farmerSelect = document.getElementById("farmer_id");
+        if (farmerSelect) {
+            farmerSelect.addEventListener("change", () => {
+                farmerSelect.form.submit();
+            });
+        }
+    </script>
+</body>
+
+</html>

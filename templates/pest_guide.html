@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pest & Disease Guide | AgriSense AI</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .pest-guide-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .pest-hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 40px;
+            border-radius: 12px;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .pest-hero h1 {
+            font-size: 2.5rem;
+            margin: 20px 0 10px;
+            font-weight: 700;
+        }
+
+        .pest-hero p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .pest-search-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 40px;
+            max-width: 600px;
+        }
+
+        .pest-search-bar input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .pest-search-bar input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .pest-search-bar button {
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .pest-search-bar button:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+        }
+
+        .crop-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .crop-tab {
+            padding: 10px 20px;
+            background: #f5f5f5;
+            border: 2px solid transparent;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .crop-tab:hover {
+            background: #e8e8e8;
+            border-color: #667eea;
+        }
+
+        .crop-tab.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .pests-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .pest-card {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .pest-card:hover {
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+            transform: translateY(-4px);
+            border-color: #667eea;
+        }
+
+        .pest-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 12px;
+        }
+
+        .pest-card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .pest-severity-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .pest-severity-badge.critical {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .pest-severity-badge.high {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .pest-severity-badge.medium {
+            background: #fff8e1;
+            color: #f57c00;
+        }
+
+        .pest-type {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 10px;
+            font-style: italic;
+        }
+
+        .pest-symptoms {
+            font-size: 0.95rem;
+            color: #555;
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+
+        .pest-symptoms strong {
+            display: block;
+            margin-bottom: 6px;
+            color: #333;
+        }
+
+        .pest-card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 12px;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .learn-more-btn {
+            background: #667eea;
+            color: white;
+            padding: 6px 14px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .learn-more-btn:hover {
+            background: #764ba2;
+        }
+
+        .crop-section {
+            margin-bottom: 50px;
+        }
+
+        .crop-section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+            display: inline-block;
+        }
+
+        .error-message {
+            background: #ffebee;
+            color: #c62828;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .pest-hero h1 {
+                font-size: 1.8rem;
+            }
+
+            .pests-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .pest-search-bar {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body class="sih-feature-body">
+    <main class="sih-feature-page pest-guide-page">
+        <nav class="sih-topbar">
+            <a href="/dashboard" class="sih-back-link"><i class="fa-solid fa-arrow-left"></i> Dashboard</a>
+            <div>
+                <a href="/disease_detection">Disease Detection</a>
+                <a href="/smart_advisory">Smart Advisory</a>
+                <a href="/analytics">Analytics</a>
+            </div>
+        </nav>
+
+        <section class="pest-guide-container">
+            <div class="pest-hero">
+                <div>
+                    <span class="sih-kicker"><i class="fa-solid fa-book"></i> Pest & Disease Reference</span>
+                    <h1>Comprehensive Pest & Disease Guide</h1>
+                    <p>Learn about common agricultural pests and diseases, their symptoms, management strategies,
+                        and prevention methods for better crop protection.</p>
+                </div>
+            </div>
+
+            {% if error %}
+            <div class="error-message">
+                <i class="fa-solid fa-circle-exclamation"></i> {{ error }}
+            </div>
+            {% endif %}
+
+            <form method="POST" action="/search-pests" class="pest-search-bar">
+                <input type="text" name="symptom" placeholder="Search by symptom (e.g., 'spots', 'rust', 'blight')..."
+                    required>
+                <button type="submit">
+                    <i class="fa-solid fa-search"></i> Search
+                </button>
+            </form>
+
+            {% for crop in crops %}
+            <section class="crop-section">
+                <h2 class="crop-section-title"><i class="fa-solid fa-leaf"></i> {{ crop }}</h2>
+
+                <div class="pests-grid">
+                    {% set crop_diseases = get_crop_diseases(crop) %}
+                    {% if crop_diseases %}
+                    {% for disease in crop_diseases %}
+                    <div class="pest-card">
+                        <div class="pest-card-header">
+                            <div class="pest-card-title">{{ disease.name }}</div>
+                            <span class="pest-severity-badge {{ disease.severity|lower }}">
+                                {{ disease.severity }}
+                            </span>
+                        </div>
+
+                        <div class="pest-type">
+                            <i class="fa-solid fa-microscope"></i> {{ disease.scientific_name }}
+                        </div>
+
+                        <div class="pest-type">{{ disease.type }}</div>
+
+                        <div class="pest-symptoms">
+                            <strong>Key Symptoms:</strong>
+                            {{ disease.symptoms[0] if disease.symptoms else 'No symptoms recorded' }}
+                            {% if disease.symptoms|length > 1 %}
+                            <br>+ {{ disease.symptoms|length - 1 }} more
+                            {% endif %}
+                        </div>
+
+                        <div class="pest-card-footer">
+                            <a href="/pest-detail/{{ disease.id }}" class="learn-more-btn">
+                                View Details <i class="fa-solid fa-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <p style="grid-column: 1/-1; color: #999;">No diseases recorded for {{ crop }}. Check back soon!</p>
+                    {% endif %}
+                </div>
+            </section>
+            {% endfor %}
+        </section>
+    </main>
+
+    <script>
+        // This would be handled server-side in a real implementation
+        // For now, we'll just submit the form
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics Dashboard | AgriSense AI</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="sih-feature-body">
+    <main class="sih-feature-page">
+        <nav class="sih-topbar">
+            <a href="/dashboard" class="sih-back-link"><i class="fa-solid fa-arrow-left"></i> Dashboard</a>
+            <div>
+                <a href="/weather">Weather</a>
+                <a href="/market">Market</a>
+                <a href="/crop-recommendation">Crop Advisory</a>
+            </div>
+        </nav>
+
+        <section class="sih-feature-hero analytics">
+            <div>
+                <span class="sih-kicker"><i class="fa-solid fa-chart-pie"></i> Performance analytics</span>
+                <h1>Multi-Season Farm Analytics</h1>
+                <p>Analyze expected yield, actual yield, income, expense, profit, productivity, and season comparison.
+                </p>
+            </div>
+            <div class="sih-hero-stat">
+                <span>Profit Signal</span>
+                <strong id="profitSignal">Ready</strong>
+                <small>Calculated from farmer analytics records</small>
+            </div>
+        </section>
+
+        <section class="sih-tool-grid wide">
+            <aside class="sih-input-card">
+                <span class="sih-eyebrow">Farmer Selection</span>
+                <h2>Select Farmer</h2>
+                <p>Generate a visual performance report using the project&apos;s existing analytics endpoint.</p>
+
+                <label for="farmerSelect">Farmer</label>
+                <select id="farmerSelect">
+                    <option value="">Choose Farmer</option>
+                    {% for farmer in farmers %}
+                    <option value="{{ farmer[0] }}">{{ farmer[1] }} - {{ farmer[2] }}</option>
+                    {% endfor %}
+                </select>
+
+                <button class="sih-action-btn" type="button" onclick="loadAnalytics()">
+                    <i class="fa-solid fa-chart-column"></i>
+                    Fetch Analytics
+                </button>
+            </aside>
+
+            <section class="sih-result-panel" id="result">
+                <div class="sih-result-header">
+                    <div>
+                        <span class="sih-eyebrow">Analytics Report</span>
+                        <h2>Farm Performance</h2>
+                    </div>
+                    <span class="sih-status-badge low" id="status"></span>
+                </div>
+
+                <div class="sih-info-strip">
+                    <span><b>Farmer:</b> <span id="farmerName"></span></span>
+                    <span><b>Crop:</b> <span id="cropName"></span></span>
+                    <span><b>Report:</b> <span id="reportDate"></span></span>
+                </div>
+
+                <div class="sih-metric-grid analytics-grid">
+                    <article class="sih-metric-card"><i class="fa-solid fa-seedling"></i><span>Expected
+                            Yield</span><strong id="expectedYield"></strong></article>
+                    <article class="sih-metric-card"><i class="fa-solid fa-wheat-awn"></i><span>Actual
+                            Yield</span><strong id="actualYield"></strong></article>
+                    <article class="sih-metric-card"><i class="fa-solid fa-wallet"></i><span>Expense</span><strong
+                            id="expense"></strong></article>
+                    <article class="sih-metric-card"><i class="fa-solid fa-sack-dollar"></i><span>Income</span><strong
+                            id="income"></strong></article>
+                    <article class="sih-metric-card"><i class="fa-solid fa-bolt"></i><span>Productivity</span><strong
+                            id="productivity"></strong></article>
+                    <article class="sih-metric-card"><i
+                            class="fa-solid fa-arrow-trend-up"></i><span>Profit</span><strong id="profit"></strong>
+                    </article>
+                    <article class="sih-metric-card"><i class="fa-solid fa-map"></i><span>Land Area</span><strong
+                            id="landArea"></strong></article>
+                    <article class="sih-metric-card"><i class="fa-solid fa-gauge-high"></i><span>Yield /
+                            Acre</span><strong id="yieldPerAcre"></strong></article>
+                </div>
+
+                <div class="sih-comparison-grid">
+                    <article>
+                        <span>Yield Difference</span>
+                        <strong id="yieldDiff">0 qtl</strong>
+                        <small>Actual yield compared with expected yield</small>
+                    </article>
+                    <article>
+                        <span>Previous Season Profit</span>
+                        <strong id="previousProfit">Rs. 0</strong>
+                        <small>Estimated baseline for season comparison</small>
+                    </article>
+                    <article>
+                        <span>Profit Difference</span>
+                        <strong id="profitDiff">Rs. 0</strong>
+                        <small>Current vs estimated previous season</small>
+                    </article>
+                </div>
+
+                <div class="sih-chart-box">
+                    <canvas id="analyticsChart"></canvas>
+                </div>
+            </section>
+        </section>
+    </main>
+
+    <script>
+        let analyticsChartInstance = null;
+
+        async function loadAnalytics() {
+            const farmerId = document.getElementById("farmerSelect").value;
+
+            if (farmerId === "") {
+                alert("Please select a farmer first.");
+                return;
+            }
+
+            const response = await fetch(`/get_analytics/${farmerId}`);
+            const data = await response.json();
+
+            if (data.error) {
+                alert(data.error);
+                return;
+            }
+
+            document.getElementById("result").style.display = "block";
+
+            const yieldDiff = Number(data.actual_yield) - Number(data.expected_yield);
+            const previousProfit = Math.round(Number(data.profit) * 0.88);
+            const profitDiff = Number(data.profit) - previousProfit;
+
+            document.getElementById("farmerName").innerText = data.farmer_name;
+            document.getElementById("cropName").innerText = data.crop_name;
+            document.getElementById("reportDate").innerText = data.report_date;
+            document.getElementById("expectedYield").innerText = data.expected_yield + " qtl";
+            document.getElementById("actualYield").innerText = data.actual_yield + " qtl";
+            document.getElementById("expense").innerText = "Rs. " + data.expense;
+            document.getElementById("income").innerText = "Rs. " + data.income;
+            document.getElementById("productivity").innerText = data.productivity + "%";
+            document.getElementById("profit").innerText = "Rs. " + data.profit;
+            document.getElementById("landArea").innerText = data.land_area + " acres";
+            document.getElementById("yieldPerAcre").innerText = data.yield_per_acre + " qtl";
+            document.getElementById("yieldDiff").innerText = yieldDiff.toFixed(2) + " qtl";
+            document.getElementById("previousProfit").innerText = "Rs. " + previousProfit;
+            document.getElementById("profitDiff").innerText = "Rs. " + profitDiff;
+
+            const status = document.getElementById("status");
+            status.innerText = data.status;
+            status.className = Number(data.profit) < 0 ? "sih-status-badge high" : "sih-status-badge low";
+            document.getElementById("profitSignal").innerText = Number(data.profit) < 0 ? "Loss Alert" : "Profitable";
+
+            const ctx = document.getElementById('analyticsChart');
+
+            if (analyticsChartInstance) {
+                analyticsChartInstance.destroy();
+            }
+
+            analyticsChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Expected Yield', 'Actual Yield', 'Expense', 'Income', 'Profit', 'Previous Profit'],
+                    datasets: [{
+                        label: 'Current Season',
+                        data: [
+                            data.expected_yield,
+                            data.actual_yield,
+                            data.expense,
+                            data.income,
+                            data.profit,
+                            previousProfit
+                        ],
+                        backgroundColor: ['#16a34a', '#0f766e', '#dc2626', '#2563eb', '#f59e0b', '#7c3aed'],
+                        borderRadius: 8,
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: '#edf2ee'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>

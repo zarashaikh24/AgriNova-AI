@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Email Verification</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+<body>
+
+    <div class="form-container">
+
+        <h2>Account Verification</h2>
+
+        <p>Enter the OTP sent to your email</p>
+
+        <form action="/verify" method="POST">
+
+            <input type="text" name="otp" placeholder="Enter OTP">
+
+            <button type="submit">Verify</button>
+
+        </form>
+
+    </div>
+
+</body>
+
+</html>

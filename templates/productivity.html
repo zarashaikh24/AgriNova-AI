@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Farm Productivity Analyzer</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7f3;
+            text-align: center;
+        }
+
+        .container {
+            width: 450px;
+            margin: auto;
+            margin-top: 90px;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            color: #2e7d32;
+        }
+
+        input,
+        select {
+            width: 80%;
+            padding: 10px;
+            margin-top: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            margin-top: 18px;
+            padding: 10px 20px;
+            background: #2e7d32;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #256428;
+        }
+
+        #result {
+            margin-top: 22px;
+            background: #eef5ec;
+            padding: 18px;
+            border-radius: 8px;
+            font-size: 17px;
+            line-height: 1.8;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h2>📊 Farm Productivity Analyzer</h2>
+
+        <p>Enter farm details</p>
+
+        <input type="text" id="crop" placeholder="Enter crop name">
+
+        <input type="number" id="land" placeholder="Land area (in acres)">
+
+        <input type="number" id="expected" placeholder="Expected yield (in quintals)">
+
+        <input type="number" id="actual" placeholder="Actual yield (in quintals)">
+
+        <input type="number" id="water" placeholder="Water used (in liters)">
+
+        <button onclick="analyzeProductivity()">Analyze Productivity</button>
+
+        <div id="result"></div>
+
+    </div>
+
+    <script>
+        function analyzeProductivity() {
+
+            let crop = document.getElementById("crop").value;
+            let land = parseFloat(document.getElementById("land").value);
+            let expected = parseFloat(document.getElementById("expected").value);
+            let actual = parseFloat(document.getElementById("actual").value);
+            let water = parseFloat(document.getElementById("water").value);
+
+            if (!crop || isNaN(land) || isNaN(expected) || isNaN(actual) || isNaN(water)) {
+                document.getElementById("result").innerHTML = "Please fill all fields properly.";
+                return;
+            }
+
+            let productivity = (actual / expected) * 100;
+            let status = "";
+            let waterRemark = "";
+            let advice = "";
+
+            if (productivity >= 90) {
+                status = "Excellent ✅";
+                advice = "Farm performance is very strong. Maintain current farming practices.";
+            }
+            else if (productivity >= 70) {
+                status = "Good 👍";
+                advice = "Productivity is good, but better fertilizer and irrigation planning can improve yield.";
+            }
+            else if (productivity >= 50) {
+                status = "Average ⚠️";
+                advice = "Crop output is moderate. Review soil health, seeds, and pest control methods.";
+            }
+            else {
+                status = "Low ❌";
+                advice = "Productivity is low. Improve irrigation, use better seeds, and check soil nutrients.";
+            }
+
+            if (water < 5000) {
+                waterRemark = "Efficient Water Usage 💧";
+            }
+            else if (water <= 15000) {
+                waterRemark = "Moderate Water Usage 🚿";
+            }
+            else {
+                waterRemark = "High Water Usage ⚠️ Consider drip irrigation.";
+            }
+
+            let yieldPerAcre = (actual / land).toFixed(2);
+
+            document.getElementById("result").innerHTML =
+                "<h3>" + crop.toUpperCase() + " Productivity Report</h3>" +
+                "📍 Land Area: " + land + " acres <br>" +
+                "🌾 Expected Yield: " + expected + " quintals <br>" +
+                "✅ Actual Yield: " + actual + " quintals <br>" +
+                "📈 Productivity Score: " + productivity.toFixed(2) + "% <br>" +
+                "🏅 Efficiency Status: " + status + " <br>" +
+                "🌱 Yield per Acre: " + yieldPerAcre + " quintals/acre <br>" +
+                "💧 Water Analysis: " + waterRemark + " <br><br>" +
+                "📢 Suggestion: " + advice;
+        }
+    </script>
+
+</body>
+
+</html>

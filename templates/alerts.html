@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farm Alerts | AgriSense AI</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .alerts-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .alerts-hero {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .alerts-hero-icon {
+            font-size: 3rem;
+            opacity: 0.9;
+        }
+
+        .alerts-hero-content h1 {
+            font-size: 2rem;
+            margin: 0 0 10px 0;
+            font-weight: 700;
+        }
+
+        .alerts-hero-content p {
+            margin: 0;
+            opacity: 0.95;
+        }
+
+        .alerts-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 8px;
+        }
+
+        .alerts-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .alert-item {
+            background: white;
+            border-left: 5px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            display: flex;
+            gap: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .alert-item:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .alert-item.critical {
+            border-left-color: #d32f2f;
+            background: #ffebee;
+        }
+
+        .alert-item.warning {
+            border-left-color: #f57c00;
+            background: #fff3e0;
+        }
+
+        .alert-item.info {
+            border-left-color: #1976d2;
+            background: #e3f2fd;
+        }
+
+        .alert-icon {
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 50px;
+            min-height: 50px;
+        }
+
+        .alert-item.critical .alert-icon {
+            color: #d32f2f;
+        }
+
+        .alert-item.warning .alert-icon {
+            color: #f57c00;
+        }
+
+        .alert-item.info .alert-icon {
+            color: #1976d2;
+        }
+
+        .alert-content {
+            flex: 1;
+        }
+
+        .alert-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 8px;
+            gap: 15px;
+        }
+
+        .alert-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .alert-severity {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .alert-item.critical .alert-severity {
+            background: #d32f2f;
+            color: white;
+        }
+
+        .alert-item.warning .alert-severity {
+            background: #f57c00;
+            color: white;
+        }
+
+        .alert-item.info .alert-severity {
+            background: #1976d2;
+            color: white;
+        }
+
+        .alert-message {
+            color: #555;
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        .alert-meta {
+            display: flex;
+            gap: 20px;
+            font-size: 0.85rem;
+            color: #888;
+            margin-top: 10px;
+        }
+
+        .alert-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .alert-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .acknowledge-btn {
+            padding: 6px 14px;
+            background: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .acknowledge-btn:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+
+        .dismiss-btn {
+            padding: 6px 14px;
+            background: #e0e0e0;
+            color: #333;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .dismiss-btn:hover {
+            background: #d0d0d0;
+        }
+
+        .empty-state {
+            background: #f9f9f9;
+            border: 2px dashed #e0e0e0;
+            border-radius: 10px;
+            padding: 60px 20px;
+            text-align: center;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        .empty-state-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .error-box {
+            background: #ffebee;
+            color: #c62828;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #c62828;
+        }
+
+        @media (max-width: 768px) {
+            .alerts-hero {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .alert-header {
+                flex-direction: column;
+            }
+
+            .alerts-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+
+<body class="sih-feature-body">
+    <main class="sih-feature-page alerts-page">
+        <nav class="sih-topbar">
+            <a href="/dashboard" class="sih-back-link"><i class="fa-solid fa-arrow-left"></i> Dashboard</a>
+            <div>
+                <a href="/smart_advisory">Smart Advisory</a>
+                <a href="/risk_prediction">Risk Prediction</a>
+                <a href="/analytics">Analytics</a>
+            </div>
+        </nav>
+
+        <div class="alerts-container">
+            <div class="alerts-hero">
+                <div class="alerts-hero-icon">
+                    <i class="fa-solid fa-bell"></i>
+                </div>
+                <div class="alerts-hero-content">
+                    <h1>Farm Alerts & Notifications</h1>
+                    <p>Real-time alerts for critical farm conditions and recommendations</p>
+                </div>
+            </div>
+
+            {% if error %}
+            <div class="error-box">
+                <i class="fa-solid fa-circle-exclamation"></i> {{ error }}
+            </div>
+            {% endif %}
+
+            {% if alerts %}
+            <div class="alerts-stats">
+                <div class="stat-card">
+                    <div class="stat-number">{{ alerts|length }}</div>
+                    <div class="stat-label">Total Alerts</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">{{ unacknowledged_count }}</div>
+                    <div class="stat-label">Unread</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">{{ alerts|selectattr('severity', 'equalto', 'CRITICAL')|list|length }}
+                    </div>
+                    <div class="stat-label">Critical</div>
+                </div>
+            </div>
+
+            <div class="alerts-list">
+                {% for alert in alerts %}
+                <div
+                    class="alert-item {{ 'critical' if alert.severity == 'CRITICAL' else 'warning' if alert.severity == 'WARNING' else 'info' }}">
+                    <div class="alert-icon">
+                        {% if alert.severity == 'CRITICAL' %}
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        {% elif alert.severity == 'WARNING' %}
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        {% else %}
+                        <i class="fa-solid fa-circle-info"></i>
+                        {% endif %}
+                    </div>
+
+                    <div class="alert-content">
+                        <div class="alert-header">
+                            <div>
+                                <div class="alert-title">{{ alert.title }}</div>
+                                <div class="alert-message">{{ alert.message }}</div>
+                            </div>
+                            <span class="alert-severity">{{ alert.severity }}</span>
+                        </div>
+
+                        <div class="alert-meta">
+                            <div class="alert-meta-item">
+                                <i class="fa-solid fa-clock"></i>
+                                <span>{{ alert.created_at }}</span>
+                            </div>
+                            <div class="alert-meta-item">
+                                <i class="fa-solid fa-tag"></i>
+                                <span>{{ alert.alert_type|upper }}</span>
+                            </div>
+                            {% if alert.acknowledged %}
+                            <div class="alert-meta-item" style="color: #4caf50;">
+                                <i class="fa-solid fa-check-circle"></i>
+                                <span>Acknowledged</span>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        {% if not alert.acknowledged %}
+                        <div class="alert-actions">
+                            <form method="POST" action="/acknowledge-alert/{{ alert.alert_id }}"
+                                style="display: inline;">
+                                <input type="hidden" name="farmer_id" value="{{ farmer_id }}">
+                                <button type="submit" class="acknowledge-btn">
+                                    <i class="fa-solid fa-check"></i> Acknowledge
+                                </button>
+                            </form>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon">
+                    <i class="fa-solid fa-bell-slash"></i>
+                </div>
+                <div class="empty-state-title">No Alerts Yet</div>
+                <p>Your farm is running smoothly with no critical alerts at the moment. Keep monitoring for optimal
+                    farm management!</p>
+            </div>
+            {% endif %}
+        </div>
+    </main>
+</body>
+
+</html>

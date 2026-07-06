@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmer Productivity - Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="auth-page">
+    <main class="auth-shell">
+        <section class="auth-top-brand">
+            <a href="/dashboard" class="auth-brand auth-brand-stack">
+                <span class="auth-brand-icon auth-brand-icon-hero"><i class="fa-solid fa-seedling"></i></span>
+                <strong>AgriNova</strong>
+                <small>Smart Agriculture Platform</small>
+            </a>
+        </section>
+
+        <section class="auth-content-grid auth-content-grid-single">
+            <section class="auth-panel">
+            <div class="auth-card">
+                <div class="auth-card-head">
+                    <span class="auth-eyebrow">Account Access</span>
+                    <h2>Login</h2>
+                    <p>Enter your credentials to continue into the platform.</p>
+                </div>
+
+                <form action="/login" method="POST" class="auth-form">
+                    <label for="email">Email Address</label>
+                    <div class="auth-input-wrap">
+                        <i class="fa-solid fa-envelope"></i>
+                        <input id="email" type="email" name="email" placeholder="Enter your email" required>
+                    </div>
+
+                    <label for="password">Password</label>
+                    <div class="auth-input-wrap">
+                        <i class="fa-solid fa-lock"></i>
+                        <input id="password" type="password" name="password" placeholder="Enter your password" required>
+                    </div>
+
+                    <button type="submit" class="auth-submit-btn">Login</button>
+
+                    <p class="auth-switch">Don't have an account? <a href="/signup">Create one</a></p>
+                </form>
+            </div>
+            </section>
+        </section>
+    </main>
+</body>
+
+</html>

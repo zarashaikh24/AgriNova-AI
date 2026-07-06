@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Advisory - Manual Input | AgriSense AI</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .advisory-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .advisory-hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        .advisory-hero h1 {
+            font-size: 2rem;
+            margin: 10px 0;
+            font-weight: 700;
+        }
+
+        .advisory-hero p {
+            margin: 10px 0 0 0;
+            opacity: 0.95;
+        }
+
+        .input-form {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .form-section {
+            margin-bottom: 25px;
+        }
+
+        .form-section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-section-title i {
+            color: #667eea;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-family: Poppins, sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .submit-btn {
+            padding: 14px 32px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .submit-btn:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .results-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .result-card {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 25px;
+        }
+
+        .result-card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .result-card-title i {
+            color: #667eea;
+            font-size: 1.3rem;
+        }
+
+        .suitability-score {
+            font-size: 3rem;
+            font-weight: 700;
+            text-align: center;
+            margin: 15px 0;
+            color: #667eea;
+        }
+
+        .suitability-score.excellent {
+            color: #4caf50;
+        }
+
+        .suitability-score.good {
+            color: #ff9800;
+        }
+
+        .suitability-score.fair {
+            color: #ff9800;
+        }
+
+        .suitability-score.poor {
+            color: #f44336;
+        }
+
+        .suitability-assessment {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .suitability-assessment.excellent {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .suitability-assessment.good {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .suitability-assessment.fair {
+            background: #fff8e1;
+            color: #f57f17;
+        }
+
+        .suitability-assessment.poor {
+            background: #ffebee;
+            color: #b71c1c;
+        }
+
+        .factor-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .factor-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+            color: #555;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .factor-list li:last-child {
+            border-bottom: none;
+        }
+
+        .factor-list li.positive:before {
+            content: "✓";
+            color: #4caf50;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .factor-list li.negative:before {
+            content: "✗";
+            color: #f44336;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .alerts-section {
+            grid-column: 1 / -1;
+        }
+
+        .alert-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .alert-item-small {
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .alert-item-small.critical {
+            background: #ffebee;
+            border-color: #d32f2f;
+        }
+
+        .alert-item-small.warning {
+            background: #fff3e0;
+            border-color: #f57c00;
+        }
+
+        .alert-item-small.info {
+            background: #e3f2fd;
+            border-color: #1976d2;
+        }
+
+        .alert-item-small i {
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .alert-item-small.critical i {
+            color: #d32f2f;
+        }
+
+        .alert-item-small.warning i {
+            color: #f57c00;
+        }
+
+        .alert-item-small.info i {
+            color: #1976d2;
+        }
+
+        .risk-category {
+            background: #f9f9f9;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .risk-category-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 6px;
+        }
+
+        .risk-category-score {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+        }
+
+        .risk-bar {
+            flex: 1;
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            margin: 0 10px;
+            overflow: hidden;
+        }
+
+        .risk-bar-fill {
+            height: 100%;
+            background: #667eea;
+            border-radius: 3px;
+        }
+
+        .no-data {
+            background: #f9f9f9;
+            border: 2px dashed #e0e0e0;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            color: #999;
+        }
+
+        .no-data i {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .results-section {
+                grid-template-columns: 1fr;
+            }
+
+            .alerts-section {
+                grid-column: auto;
+            }
+
+            .suitability-score {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+
+<body class="sih-feature-body">
+    <main class="sih-feature-page advisory-manual-page">
+        <nav class="sih-topbar">
+            <a href="/dashboard" class="sih-back-link"><i class="fa-solid fa-arrow-left"></i> Dashboard</a>
+            <div>
+                <a href="/smart_advisory">Database Advisory</a>
+                <a href="/pest-guide">Pest Guide</a>
+                <a href="/alerts">Alerts</a>
+            </div>
+        </nav>
+
+        <div class="advisory-container">
+            <div class="advisory-hero">
+                <span class="sih-kicker"><i class="fa-solid fa-lightbulb"></i> Advanced Smart Advisory</span>
+                <h1>Custom Farm Analysis</h1>
+                <p>Enter your farm conditions for instant suitability analysis, risk assessment, and AI-powered
+                    recommendations</p>
+            </div>
+
+            <form method="POST" action="/smart-advisory-manual" class="input-form">
+                <div class="form-section">
+                    <h3 class="form-section-title">
+                        <i class="fa-solid fa-leaf"></i> Crop & Location
+                    </h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="crop_name">Crop Name *</label>
+                            <select id="crop_name" name="crop_name" required>
+                                <option value="">Select a crop</option>
+                                <option value="Tomato">Tomato</option>
+                                <option value="Potato">Potato</option>
+                                <option value="Corn">Corn</option>
+                                <option value="Wheat">Wheat</option>
+                                <option value="Apple">Apple</option>
+                                <option value="Grape">Grape</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="location">Location (for live weather)</label>
+                            <input type="text" id="location" name="location" placeholder="e.g., Pune, Delhi, Mumbai">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3 class="form-section-title">
+                        <i class="fa-solid fa-earth"></i> Soil & Land
+                    </h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="soil_type">Soil Type *</label>
+                            <select id="soil_type" name="soil_type" required>
+                                <option value="">Select soil type</option>
+                                <option value="Loamy">Loamy</option>
+                                <option value="Sandy">Sandy</option>
+                                <option value="Clay">Clay</option>
+                                <option value="Sandy Loam">Sandy Loam</option>
+                                <option value="Clay Loam">Clay Loam</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="moisture_level">Soil Moisture *</label>
+                            <select id="moisture_level" name="moisture_level" required>
+                                <option value="Medium">Medium</option>
+                                <option value="Low">Low</option>
+                                <option value="High">High</option>
+                                <option value="Good">Good</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="irrigation_type">Irrigation Type</label>
+                            <select id="irrigation_type" name="irrigation_type">
+                                <option value="">Select irrigation</option>
+                                <option value="Drip">Drip Irrigation</option>
+                                <option value="Flood">Flood Irrigation</option>
+                                <option value="Sprinkler">Sprinkler</option>
+                                <option value="Canal">Canal</option>
+                                <option value="Manual">Manual</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3 class="form-section-title">
+                        <i class="fa-solid fa-cloud"></i> Weather Conditions
+                    </h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="temperature">Temperature (°C) *</label>
+                            <input type="number" id="temperature" name="temperature" value="30" min="-10" max="50"
+                                step="0.1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="humidity">Humidity (%) *</label>
+                            <input type="number" id="humidity" name="humidity" value="60" min="0" max="100" step="0.1"
+                                required>
+                        </div>
+                        <div class="form-group">
+                            <label for="rainfall">Rainfall Probability (%) *</label>
+                            <input type="number" id="rainfall" name="rainfall" value="0" min="0" max="100" step="0.1"
+                                required>
+                        </div>
+                        <div class="form-group">
+                            <label for="wind_speed">Wind Speed (m/s)</label>
+                            <input type="number" id="wind_speed" name="wind_speed" value="0" min="0" max="30"
+                                step="0.1">
+                        </div>
+                    </div>
+                    <small style="color: #999; margin-top: 10px;">
+                        💡 Leave location empty or enter manually. Weather fetched live if location is provided.
+                    </small>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="submit-btn">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Analyze Farm
+                    </button>
+                </div>
+            </form>
+
+            {% if user_input %}
+            <div class="results-section">
+                <!-- SUITABILITY ANALYSIS -->
+                {% if suitability %}
+                <div class="result-card">
+                    <h3 class="result-card-title">
+                        <i class="fa-solid fa-ranking-star"></i> Crop Suitability
+                    </h3>
+                    <div class="suitability-score {{ suitability.assessment_color }}">
+                        {{ suitability.suitability_score }}%
+                    </div>
+                    <div class="suitability-assessment {{ suitability.assessment_color }}">
+                        {{ suitability.assessment }}
+                    </div>
+                    <p style="font-size: 0.95rem; color: #555; margin-bottom: 15px;">
+                        {{ suitability.recommendation }}
+                    </p>
+                    {% if suitability.green_factors %}
+                    <h4 style="margin-top: 15px; margin-bottom: 10px; color: #333; font-weight: 600;">✓ Favorable
+                        Factors</h4>
+                    <ul class="factor-list">
+                        {% for factor in suitability.green_factors %}
+                        <li class="positive">{{ factor }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                    {% if suitability.risk_factors %}
+                    <h4 style="margin-top: 15px; margin-bottom: 10px; color: #333; font-weight: 600;">⚠ Risk Factors
+                    </h4>
+                    <ul class="factor-list">
+                        {% for factor in suitability.risk_factors %}
+                        <li class="negative">{{ factor }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                <!-- SMART ADVISORY -->
+                {% if advisory %}
+                <div class="result-card">
+                    <h3 class="result-card-title">
+                        <i class="fa-solid fa-lightbulb"></i> Smart Recommendation
+                    </h3>
+                    <div class="suitability-assessment"
+                        style="background: {% if advisory.priority_level == 'Low' %}#e8f5e9; color: #2e7d32{% elif advisory.priority_level == 'Medium' %}#fff3e0; color: #e65100{% else %}#ffebee; color: #b71c1c{% endif %};">
+                        {{ advisory.priority_level }} Priority
+                    </div>
+                    <p><strong>Action:</strong> {{ advisory.recommended_action }}</p>
+                    <p><strong>Confidence:</strong> {{ advisory.confidence_score }}%</p>
+
+                    <h4 style="margin-top: 15px; font-weight: 600; color: #333;">📋 Detailed Advice</h4>
+                    <div style="margin-top: 10px; font-size: 0.9rem; line-height: 1.6;">
+                        <p><strong>🚰 Irrigation:</strong> {{ advisory.irrigation_advice }}</p>
+                        <p><strong>🌾 Fertilizer:</strong> {{ advisory.fertilizer_advice }}</p>
+                        <p><strong>⚠️ Weather Watch:</strong> {{ advisory.weather_warning }}</p>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- DETAILED RISKS -->
+                {% if detailed_risks %}
+                <div class="result-card">
+                    <h3 class="result-card-title">
+                        <i class="fa-solid fa-chart-column"></i> Risk Analysis
+                    </h3>
+                    <div style="margin-bottom: 15px; padding: 12px; background: #f5f5f5; border-radius: 8px;">
+                        <strong>Overall Risk Score:</strong> {{ detailed_risks.overall_risk_score|round(1) }}/100
+                        <br>
+                        <small>{{ detailed_risks.risk_summary }}</small>
+                    </div>
+
+                    {% for category_key, category in detailed_risks.categories.items() %}
+                    <div class="risk-category">
+                        <div class="risk-category-name">
+                            <i class="fa-solid {{ category.icon if 'icon' not in category else 'fa-exclamation' }}"></i>
+                            {{ category.name }}
+                        </div>
+                        <div class="risk-category-score">
+                            <span>Risk Level: <strong>{{ category.level }}</strong></span>
+                            <div class="risk-bar" style="max-width: 100px;">
+                                <div class="risk-bar-fill" style="width: {{ category.score }}%"></div>
+                            </div>
+                        </div>
+                        {% if category.issues %}
+                        <small style="color: #666; margin-top: 6px; display: block;">
+                            {% for issue in category.issues %}
+                            • {{ issue }}<br>
+                            {% endfor %}
+                        </small>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <!-- CRITICAL ALERTS -->
+                {% if alerts %}
+                <div class="result-card alerts-section">
+                    <h3 class="result-card-title">
+                        <i class="fa-solid fa-bell"></i> Critical Alerts ({{ alerts|length }})
+                    </h3>
+                    <div class="alert-list">
+                        {% for alert in alerts %}
+                        <div class="alert-item-small {{ alert.severity|lower }}">
+                            <i
+                                class="fa-solid fa-{% if alert.severity == 'CRITICAL' %}triangle-exclamation{% elif alert.severity == 'WARNING' %}circle-exclamation{% else %}circle-info{% endif %}"></i>
+                            <div>
+                                <strong>{{ alert.title }}</strong>
+                                <p style="margin: 5px 0 0 0; font-size: 0.9rem;">{{ alert.message }}</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            {% else %}
+            <div class="no-data">
+                <i class="fa-solid fa-info"></i>
+                <p>Enter your farm conditions above and click "Analyze Farm" to get instant recommendations.</p>
+            </div>
+            {% endif %}
+        </div>
+    </main>
+</body>
+
+</html>

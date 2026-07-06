@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Market Intelligence | AgriSense AI</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="sih-feature-body">
+    <main class="sih-feature-page">
+        <nav class="sih-topbar">
+            <a href="/dashboard" class="sih-back-link"><i class="fa-solid fa-arrow-left"></i> Dashboard</a>
+            <div>
+                <a href="/weather">Weather</a>
+                <a href="/analytics">Analytics</a>
+                <a href="/crop-recommendation">Crop Advisory</a>
+            </div>
+        </nav>
+
+        <section class="sih-feature-hero market">
+            <div>
+                <span class="sih-kicker"><i class="fa-solid fa-chart-line"></i> Market intelligence</span>
+                <h1>Crop Price Decision Desk</h1>
+                <p>Track farmer-specific crop price records, market movement, and sell-or-hold guidance.</p>
+            </div>
+            <div class="sih-hero-stat">
+                <span>Market Signal</span>
+                <strong id="marketSignal">Ready</strong>
+                <small>Price trend and selling recommendation</small>
+            </div>
+        </section>
+
+        <section class="sih-tool-grid">
+            <aside class="sih-input-card">
+                <span class="sih-eyebrow">Farmer Selection</span>
+                <h2>Select Farmer</h2>
+                <p>Choose a farmer profile to fetch crop market information from existing database records.</p>
+
+                <label for="farmerSelect">Farmer</label>
+                <select id="farmerSelect">
+                    <option value="">Choose Farmer</option>
+                    {% for farmer in farmers %}
+                    <option value="{{ farmer[0] }}">{{ farmer[1] }} - {{ farmer[2] }}</option>
+                    {% endfor %}
+                </select>
+
+                <button class="sih-action-btn" type="button" onclick="loadMarket()">
+                    <i class="fa-solid fa-indian-rupee-sign"></i>
+                    Fetch Market Data
+                </button>
+            </aside>
+
+            <section class="sih-result-panel" id="result">
+                <div class="sih-result-header">
+                    <div>
+                        <span class="sih-eyebrow">Market Report</span>
+                        <h2>Price Intelligence</h2>
+                    </div>
+                    <span class="sih-status-badge low" id="trendBadge">Stable</span>
+                </div>
+
+                <div class="sih-info-strip">
+                    <span><b>Farmer:</b> <span id="farmerName"></span></span>
+                    <span><b>Crop:</b> <span id="cropName"></span></span>
+                    <span><b>Market:</b> <span id="marketName"></span></span>
+                    <span><b>Date:</b> <span id="recordDate"></span></span>
+                </div>
+
+                <div class="sih-metric-grid two">
+                    <article class="sih-metric-card">
+                        <i class="fa-solid fa-sack-dollar"></i>
+                        <span>Market Price</span>
+                        <strong id="price"></strong>
+                    </article>
+                    <article class="sih-metric-card">
+                        <i class="fa-solid fa-arrow-trend-up"></i>
+                        <span>Trend</span>
+                        <strong id="trend"></strong>
+                    </article>
+                </div>
+
+                <div class="sih-advice-grid">
+                    <div class="sih-advisory-card">
+                        <i class="fa-solid fa-bullhorn"></i>
+                        <div>
+                            <strong>Market Advice</strong>
+                            <p id="advice"></p>
+                        </div>
+                    </div>
+                    <div class="sih-advisory-card">
+                        <i class="fa-solid fa-hand-holding-dollar"></i>
+                        <div>
+                            <strong>Recommendation</strong>
+                            <p id="recommendation"></p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </section>
+    </main>
+
+    <script>
+        async function loadMarket() {
+            const farmerId = document.getElementById("farmerSelect").value;
+
+            if (farmerId === "") {
+                alert("Please select a farmer first.");
+                return;
+            }
+
+            const response = await fetch(`/get_market/${farmerId}`);
+            const data = await response.json();
+
+            if (data.error) {
+                alert(data.error);
+                return;
+            }
+
+            document.getElementById("result").style.display = "block";
+
+            document.getElementById("farmerName").innerText = data.farmer_name;
+            document.getElementById("cropName").innerText = data.crop_name;
+            document.getElementById("marketName").innerText = data.market_name;
+            document.getElementById("recordDate").innerText = data.record_date;
+            document.getElementById("price").innerText = "Rs. " + data.price;
+            document.getElementById("trend").innerText = data.trend;
+            document.getElementById("advice").innerText = data.advice;
+            document.getElementById("recommendation").innerText = data.recommendation;
+
+            const trend = String(data.trend).toLowerCase();
+            const trendBadge = document.getElementById("trendBadge");
+            if (trend.includes("fall")) {
+                trendBadge.innerText = "Price Drop";
+                trendBadge.className = "sih-status-badge high";
+                document.getElementById("marketSignal").innerText = "Hold Carefully";
+            }
+            else if (trend.includes("ris")) {
+                trendBadge.innerText = "Rising";
+                trendBadge.className = "sih-status-badge low";
+                document.getElementById("marketSignal").innerText = "Sell Window";
+            }
+            else {
+                trendBadge.innerText = "Stable";
+                trendBadge.className = "sih-status-badge medium";
+                document.getElementById("marketSignal").innerText = "Monitor";
+            }
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crop Advisory | AgriSense AI</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="sih-feature-body">
+    <main class="sih-feature-page">
+        <nav class="sih-topbar">
+            <a href="/dashboard" class="sih-back-link"><i class="fa-solid fa-arrow-left"></i> Dashboard</a>
+            <div>
+                <a href="/weather">Weather</a>
+                <a href="/market">Market</a>
+                <a href="/analytics">Analytics</a>
+            </div>
+        </nav>
+
+        <section class="sih-feature-hero crop">
+            <div>
+                <span class="sih-kicker"><i class="fa-solid fa-wheat-awn"></i> AI crop advisor</span>
+                <h1>Location-Aware Crop Recommendation</h1>
+                <p>Match soil, season, water, land, and budget with crop suitability, profit potential, and risk level.
+                </p>
+            </div>
+            <div class="sih-hero-stat">
+                <span>Recommendation Engine</span>
+                <strong>Score / 100</strong>
+                <small>Database rules + farm condition matching</small>
+            </div>
+        </section>
+
+        <section class="sih-form-layout">
+            <form action="/get-crop-recommendation-ai" method="POST" class="sih-pro-form">
+                <div class="sih-form-header">
+                    <span class="sih-eyebrow">Farm Inputs</span>
+                    <h2>Enter Farm Conditions</h2>
+                    <p>Use practical field details to generate ranked crop recommendations.</p>
+                </div>
+
+                <div class="sih-field-grid">
+                    <div class="sih-field">
+                        <label for="soil_type"><i class="fa-solid fa-layer-group"></i> Soil Type</label>
+                        <select name="soil_type" id="soil_type" required>
+                            <option value="">Select Soil Type</option>
+                            <option value="Black">Black</option>
+                            <option value="Loamy">Loamy</option>
+                            <option value="Clay">Clay</option>
+                            <option value="Sandy">Sandy</option>
+                        </select>
+                    </div>
+
+                    <div class="sih-field">
+                        <label for="season"><i class="fa-solid fa-calendar-days"></i> Season</label>
+                        <select name="season" id="season" required>
+                            <option value="">Select Season</option>
+                            <option value="Kharif">Kharif</option>
+                            <option value="Rabi">Rabi</option>
+                            <option value="Annual">Annual</option>
+                        </select>
+                    </div>
+
+                    <div class="sih-field">
+                        <label for="water_availability"><i class="fa-solid fa-droplet"></i> Water Availability</label>
+                        <select name="water_availability" id="water_availability" required>
+                            <option value="">Select Water Availability</option>
+                            <option value="Low">Low</option>
+                            <option value="Medium">Medium</option>
+                            <option value="High">High</option>
+                        </select>
+                    </div>
+
+                    <div class="sih-field">
+                        <label for="land_size"><i class="fa-solid fa-map"></i> Land Size in Acres</label>
+                        <input type="number" name="land_size" id="land_size" min="0" step="0.1" required>
+                    </div>
+
+                    <div class="sih-field">
+                        <label for="budget"><i class="fa-solid fa-indian-rupee-sign"></i> Budget</label>
+                        <input type="number" name="budget" id="budget" min="0" step="0.1" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="sih-action-btn">
+                    <i class="fa-solid fa-magnifying-glass-chart"></i>
+                    Generate Recommendation
+                </button>
+            </form>
+
+            <aside class="sih-guidance-panel">
+                <h2>What the engine checks</h2>
+                <div class="sih-check-row"><i class="fa-solid fa-circle-check"></i><span>Soil suitability and seasonal
+                        match</span></div>
+                <div class="sih-check-row"><i class="fa-solid fa-circle-check"></i><span>Water availability and land
+                        range</span></div>
+                <div class="sih-check-row"><i class="fa-solid fa-circle-check"></i><span>Budget fit, expected risk, and
+                        profit level</span></div>
+                <div class="sih-check-row"><i class="fa-solid fa-circle-check"></i><span>Best, good, and risky crop
+                        ranking</span></div>
+            </aside>
+        </section>
+    </main>
+</body>
+
+</html>

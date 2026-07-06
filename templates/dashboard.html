@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriNova Dashboard</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .dashboard-brand-copy h1 {
+            margin: -34px 0 18px;
+            line-height: 0.92;
+            color: #f2c94c;
+            text-shadow: 0 8px 24px rgba(242, 201, 76, 0.18);
+        }
+
+        .dashboard-brand-copy .dashboard-subline {
+            margin: 0;
+            max-width: 620px;
+            font-size: 1rem;
+            line-height: 1.55;
+            color: rgba(232, 255, 244, 0.9);
+        }
+
+        .dashboard-brand-copy .dashboard-subline + .dashboard-subline {
+            margin-top: 6px;
+            color: #9fe7c7;
+        }
+
+        .dashboard-brand-copy .dashboard-accent-line {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 14px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #f3f7c5;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .dashboard-accent-line i {
+            color: #f2c94c;
+        }
+
+        .dashboard-feature-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            column-gap: 16px;
+            row-gap: 22px;
+        }
+
+        .dashboard-feature-grid .sih-module-card {
+            min-height: 180px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            gap: 8px;
+            padding: 18px;
+            transition: transform 0.22s ease, box-shadow 0.22s ease;
+        }
+
+        .dashboard-feature-grid .sih-module-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 18px 36px rgba(19, 75, 68, 0.16);
+        }
+
+        .dashboard-feature-grid .sih-module-card p {
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        .dashboard-feature-grid .sih-module-card small {
+            margin-top: auto;
+        }
+
+        .dashboard-card-head {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 6px;
+        }
+
+        .dashboard-card-head h3 {
+            margin: 0;
+            line-height: 1.3;
+        }
+
+        .sih-content-grid {
+            align-items: stretch;
+            gap: 18px;
+        }
+
+        .sih-section-block,
+        .sih-alert-panel {
+            height: 100%;
+        }
+
+        .sih-alert-panel {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            padding: 20px 22px;
+            max-width: 340px;
+            width: 100%;
+        }
+
+        .dashboard-compact-alerts {
+            display: grid;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .dashboard-compact-alerts .sih-alert-card {
+            margin: 0;
+            padding: 14px 16px;
+            gap: 12px;
+            transition: transform 0.22s ease, box-shadow 0.22s ease;
+        }
+
+        .dashboard-compact-alerts .sih-alert-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 18px 32px rgba(19, 75, 68, 0.14);
+        }
+
+        .dashboard-overview-card .sih-signal-row {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .dashboard-overview-card .sih-signal-row:last-child {
+            border-bottom: none;
+        }
+
+        .sih-main {
+            gap: 18px;
+        }
+
+        .sih-hero-panel {
+            min-height: auto;
+            padding: 24px 28px;
+            margin-bottom: 0;
+        }
+
+        .sih-hero-copy p {
+            margin-top: 0;
+        }
+
+        .sih-hero-insight {
+            padding: 20px 22px;
+            transition: transform 0.22s ease, box-shadow 0.22s ease;
+        }
+
+        .sih-hero-insight:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 18px 36px rgba(19, 75, 68, 0.16);
+        }
+
+        .sih-section-block {
+            padding: 20px 22px;
+            height: 100%;
+        }
+
+        .sih-section-heading {
+            margin-bottom: 14px;
+        }
+
+        .sih-alert-intro {
+            margin-bottom: 0;
+        }
+
+        .sih-dashboard-footer {
+            margin-top: 0;
+        }
+
+        @media (max-width: 980px) {
+            .sih-alert-panel {
+                max-width: none;
+            }
+
+            .dashboard-feature-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body class="sih-dashboard-body">
+    <div class="sih-shell">
+        <aside class="sih-sidebar">
+            <a href="/dashboard" class="sih-brand">
+                <span class="sih-brand-icon"><i class="fa-solid fa-seedling"></i></span>
+                <span>
+                    <strong>AgriNova</strong>
+                    <small>Smart Agriculture Platform</small>
+                </span>
+            </a>
+
+            <nav class="sih-nav" aria-label="Dashboard navigation">
+                <a href="/dashboard" class="active"><i class="fa-solid fa-gauge-high"></i><span>Dashboard</span></a>
+                <a href="/admin"><i class="fa-solid fa-user-shield"></i><span>Admin Panel</span></a>
+            </nav>
+
+            <button class="sih-logout" type="button" onclick="logoutConfirm()">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Logout</span>
+            </button>
+        </aside>
+
+        <main class="sih-main">
+            <section class="sih-hero-panel">
+                <div class="sih-hero-copy dashboard-brand-copy">
+                    <h1>AgriNova</h1>
+                    <p class="dashboard-subline">Climate intelligence, IoT-based farm decisions, crop monitoring,</p>
+                    <p class="dashboard-subline">and sustainable farming support in one smart platform.</p>
+                    <div class="dashboard-accent-line">
+                        <i class="fa-solid fa-sparkles"></i>
+                        Built for faster, data-driven farm action
+                    </div>
+                </div>
+
+                <div class="sih-hero-insight dashboard-overview-card" aria-label="Farm intelligence summary">
+                    <div class="sih-live-pill"><span></span> Live intelligence</div>
+                    <h2>System Overview</h2>
+                    <div class="sih-signal-row">
+                        <span><i class="fa-solid fa-cloud-bolt"></i> Climate Risk</span>
+                        <strong class="risk-medium">Medium</strong>
+                    </div>
+                    <div class="sih-signal-row">
+                        <span><i class="fa-solid fa-brain"></i> Farm Decision Status</span>
+                        <strong class="risk-low">Active</strong>
+                    </div>
+                    <div class="sih-signal-row">
+                        <span><i class="fa-solid fa-microscope"></i> Monitoring Status</span>
+                        <strong>Ready</strong>
+                    </div>
+                </div>
+            </section>
+
+            <section class="sih-content-grid">
+                <div class="sih-section-block">
+                    <div class="sih-section-heading">
+                        <div>
+                            <h2>Farmer Decision Tools</h2>
+                        </div>
+                    </div>
+
+                    <div class="sih-feature-grid dashboard-feature-grid">
+                        <a href="/climate-intelligence" class="sih-module-card">
+                            <div class="dashboard-card-head">
+                                <span class="sih-module-icon sky"><i class="fa-solid fa-cloud-bolt"></i></span>
+                                <h3>Climate Intelligence</h3>
+                            </div>
+                            <p>Live climate risk analysis and crop protection guidance.</p>
+                            <small>Real-time climate support</small>
+                        </a>
+
+                        <a href="/farm-intelligence" class="sih-module-card">
+                            <div class="dashboard-card-head">
+                                <span class="sih-module-icon sky"><i class="fa-solid fa-brain"></i></span>
+                                <h3>Smart IoT Farm Intelligence Engine</h3>
+                            </div>
+                            <p>IoT-style farm signals, risk prediction, and action planning.</p>
+                            <small>Sensor-led decision support</small>
+                        </a>
+
+                        <a href="/sustainable-farming-hub" class="sih-module-card">
+                            <div class="dashboard-card-head">
+                                <span class="sih-module-icon teal"><i class="fa-solid fa-leaf"></i></span>
+                                <h3>AgriSmart Unified Farming System</h3>
+                            </div>
+                            <p>Integrated support for sustainability, schemes, crop monitoring, and productivity.</p>
+                            <small>Unified farm operations</small>
+                        </a>
+
+                        <a href="/disease_detection" class="sih-module-card">
+                            <div class="dashboard-card-head">
+                                <span class="sih-module-icon red"><i class="fa-solid fa-microscope"></i></span>
+                                <h3>Disease Detection</h3>
+                            </div>
+                            <p>Image-based crop disease detection with severity guidance.</p>
+                            <small>Crop health scan</small>
+                        </a>
+
+                        <a href="/admin" class="sih-module-card">
+                            <div class="dashboard-card-head">
+                                <span class="sih-module-icon teal"><i class="fa-solid fa-user-shield"></i></span>
+                                <h3>Admin Farmer Insights Panel</h3>
+                            </div>
+                            <p>Review farmer records, flag weak performance, and monitor operational insights.</p>
+                            <small>Admin-only oversight</small>
+                        </a>
+                    </div>
+                </div>
+
+                <aside class="sih-alert-panel">
+                    <div class="sih-section-heading compact">
+                        <div>
+                            <span class="sih-eyebrow">Notifications</span>
+                            <h2>Smart Alerts</h2>
+                        </div>
+                    </div>
+                    <p class="sih-alert-intro">Important farm signals are grouped here so the dashboard stays clean and
+                        easy to scan.</p>
+
+                    <div class="dashboard-compact-alerts">
+                        <div class="sih-alert-card warning">
+                            <i class="fa-solid fa-cloud-showers-heavy"></i>
+                            <div>
+                                <strong>Weather Warning</strong>
+                                <p>Humidity and rainfall chances are rising. Plan irrigation carefully.</p>
+                                <span>Priority: Today</span>
+                            </div>
+                        </div>
+
+                        <div class="sih-alert-card danger">
+                            <i class="fa-solid fa-arrow-trend-down"></i>
+                            <div>
+                                <strong>Market Price Drop</strong>
+                                <p>Monitor mandi prices before selling perishable produce.</p>
+                                <span>Priority: Watch</span>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+            </section>
+
+            <p class="sih-dashboard-footer">AgriNova helps farmers make real-time decisions to improve crop
+                productivity.</p>
+        </main>
+    </div>
+
+    <script>
+        function logoutConfirm() {
+            const confirmLogout = confirm("Are you sure you want to logout?");
+            if (confirmLogout) {
+                window.location.href = "/logout";
+            }
+        }
+    </script>
+</body>
+
+</html>

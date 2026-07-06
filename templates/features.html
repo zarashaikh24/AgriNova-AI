@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Platform Features</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #d9f99d, #86efac, #67e8f9);
+            min-height: 100vh;
+            padding: 40px 20px 60px;
+        }
+
+        .wrapper {
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        .top-head {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeDown 1s ease;
+        }
+
+        .top-head h1 {
+            font-size: 42px;
+            color: #14532d;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+
+        .top-head p {
+            color: #355e3b;
+            font-size: 17px;
+            max-width: 800px;
+            margin: auto;
+            line-height: 1.8;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .feature-card {
+            text-decoration: none;
+            color: inherit;
+            background: rgba(255, 255, 255, 0.22);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 24px;
+            padding: 24px;
+            min-height: 300px;
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.10);
+            transition: all 0.35s ease;
+            animation: fadeUp 1s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 18px 38px rgba(0, 0, 0, 0.16);
+        }
+
+        .feature-card::after {
+            content: "";
+            position: absolute;
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.16);
+            bottom: -45px;
+            right: -35px;
+        }
+
+        .card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .card-icon {
+            width: 62px;
+            height: 62px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            color: white;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .arrow {
+            color: #14532d;
+            font-size: 18px;
+            transition: 0.3s;
+        }
+
+        .feature-card:hover .arrow {
+            transform: translateX(6px);
+        }
+
+        .feature-image {
+            width: 100%;
+            height: 90px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 40px;
+            margin-bottom: 16px;
+        }
+
+        .feature-card h3 {
+            font-size: 22px;
+            color: #14532d;
+            margin-bottom: 10px;
+        }
+
+        .feature-card p {
+            color: #334155;
+            font-size: 14px;
+            line-height: 1.8;
+            margin-bottom: 14px;
+        }
+
+        .mini-points {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .mini-points span {
+            background: rgba(255, 255, 255, 0.35);
+            padding: 8px 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            color: #1f2937;
+            font-weight: 500;
+        }
+
+        .weather {
+            background: linear-gradient(135deg, #3b82f6, #06b6d4);
+        }
+
+        .crop {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+        }
+
+        .market {
+            background: linear-gradient(135deg, #f59e0b, #f97316);
+        }
+
+        .soil {
+            background: linear-gradient(135deg, #84cc16, #22c55e);
+        }
+
+        .calendar {
+            background: linear-gradient(135deg, #ec4899, #f43f5e);
+        }
+
+        .analytics {
+            background: linear-gradient(135deg, #8b5cf6, #6366f1);
+        }
+
+        .weather-bg {
+            background: linear-gradient(135deg, #60a5fa, #22d3ee);
+        }
+
+        .crop-bg {
+            background: linear-gradient(135deg, #4ade80, #84cc16);
+        }
+
+        .market-bg {
+            background: linear-gradient(135deg, #fb923c, #facc15);
+        }
+
+        .soil-bg {
+            background: linear-gradient(135deg, #a3e635, #22c55e);
+        }
+
+        .calendar-bg {
+            background: linear-gradient(135deg, #fb7185, #f472b6);
+        }
+
+        .analytics-bg {
+            background: linear-gradient(135deg, #a78bfa, #60a5fa);
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(35px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeDown {
+            from {
+                opacity: 0;
+                transform: translateY(-25px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media(max-width:1100px) {
+            .features-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width:700px) {
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .top-head h1 {
+                font-size: 32px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="wrapper">
+        <div class="top-head">
+            <h1>All Platform Features</h1>
+            <p>
+                Explore the main smart agriculture modules of the Farmer Productivity Portal designed to support
+                weather awareness, crop planning, market decisions, soil improvement, scheduling, and farm analytics.
+            </p>
+        </div>
+
+        <div class="features-grid">
+
+            <a href="/weather" class="feature-card">
+                <div class="card-top">
+                    <div class="card-icon weather"><i class="fa-solid fa-cloud-sun-rain"></i></div>
+                    <div class="arrow"><i class="fa-solid fa-arrow-right"></i></div>
+                </div>
+                <div class="feature-image weather-bg"><i class="fa-solid fa-cloud-bolt"></i></div>
+                <h3>Weather Update</h3>
+                <p>Check real-time weather, temperature, humidity, and climate conditions to support better farming
+                    decisions.</p>
+                <div class="mini-points">
+                    <span>Live weather API</span>
+                    <span>City-based results</span>
+                    <span>Climate awareness</span>
+                </div>
+            </a>
+
+            <a href="/crop" class="feature-card">
+                <div class="card-top">
+                    <div class="card-icon crop"><i class="fa-solid fa-seedling"></i></div>
+                    <div class="arrow"><i class="fa-solid fa-arrow-right"></i></div>
+                </div>
+                <div class="feature-image crop-bg"><i class="fa-solid fa-wheat-awn"></i></div>
+                <h3>Crop Recommendation</h3>
+                <p>Get suitable crop suggestions using season, soil type, and weather-related farming conditions.</p>
+                <div class="mini-points">
+                    <span>Smart crop logic</span>
+                    <span>Multi-condition input</span>
+                    <span>Farmer planning help</span>
+                </div>
+            </a>
+
+            <a href="/market" class="feature-card">
+                <div class="card-top">
+                    <div class="card-icon market"><i class="fa-solid fa-sack-dollar"></i></div>
+                    <div class="arrow"><i class="fa-solid fa-arrow-right"></i></div>
+                </div>
+                <div class="feature-image market-bg"><i class="fa-solid fa-chart-line"></i></div>
+                <h3>Market Prices</h3>
+                <p>Track crop prices and understand selling opportunities with simple farmer-focused market guidance.
+                </p>
+                <div class="mini-points">
+                    <span>Price overview</span>
+                    <span>Market awareness</span>
+                    <span>Selling support</span>
+                </div>
+            </a>
+
+            <a href="/soil" class="feature-card">
+                <div class="card-top">
+                    <div class="card-icon soil"><i class="fa-solid fa-vial"></i></div>
+                    <div class="arrow"><i class="fa-solid fa-arrow-right"></i></div>
+                </div>
+                <div class="feature-image soil-bg"><i class="fa-solid fa-leaf"></i></div>
+                <h3>Soil Health</h3>
+                <p>Analyze soil type, pH, and nutrient condition to better understand crop suitability and soil quality.
+                </p>
+                <div class="mini-points">
+                    <span>Soil condition insights</span>
+                    <span>Nutrient awareness</span>
+                    <span>Better field planning</span>
+                </div>
+            </a>
+
+            <a href="/calendar" class="feature-card">
+                <div class="card-top">
+                    <div class="card-icon calendar"><i class="fa-solid fa-calendar-days"></i></div>
+                    <div class="arrow"><i class="fa-solid fa-arrow-right"></i></div>
+                </div>
+                <div class="feature-image calendar-bg"><i class="fa-solid fa-clock"></i></div>
+                <h3>Crop Calendar</h3>
+                <p>View crop timelines, sowing schedules, and seasonal planning support for farming activities.</p>
+                <div class="mini-points">
+                    <span>Seasonal scheduling</span>
+                    <span>Crop timing support</span>
+                    <span>Farm planning tool</span>
+                </div>
+            </a>
+
+            <a href="/analytics" class="feature-card">
+                <div class="card-top">
+                    <div class="card-icon analytics"><i class="fa-solid fa-chart-pie"></i></div>
+                    <div class="arrow"><i class="fa-solid fa-arrow-right"></i></div>
+                </div>
+                <div class="feature-image analytics-bg"><i class="fa-solid fa-chart-column"></i></div>
+                <h3>Farm Analytics</h3>
+                <p>View productivity graphs, expense analysis, profit insights, and real-time farmer-based analytics.
+                </p>
+                <div class="mini-points">
+                    <span>Graph-based analysis</span>
+                    <span>Expense & income insights</span>
+                    <span>Productivity tracking</span>
+                </div>
+            </a>
+
+        </div>
+    </div>
+
+</body>
+
+</html>

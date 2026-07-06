@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>AI Smart Farming</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f2f2f2;
+            text-align: center;
+            padding: 50px;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            width: 400px;
+            margin: auto;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        input {
+            width: 90%;
+            padding: 10px;
+            margin: 10px;
+        }
+
+        button {
+            background: #2e7d32;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h2>🤖 AI Smart Farming Recommendation</h2>
+
+        <input type="number" id="rainfall" placeholder="Enter Rainfall (mm)">
+
+        <input type="number" id="temperature" placeholder="Enter Temperature (°C)">
+
+        <input type="text" id="soil" placeholder="Enter Soil Type">
+
+        <button onclick="predict()">Get AI Suggestion</button>
+
+        <h3 id="result"></h3>
+
+    </div>
+
+    <script>
+
+        function predict() {
+
+            let rainfall = document.getElementById("rainfall").value;
+            let temperature = document.getElementById("temperature").value;
+            let soil = document.getElementById("soil").value;
+
+            let crop = "";
+
+            if (rainfall > 200 && soil == "clay") {
+                crop = "Rice 🌾";
+            }
+            else if (temperature > 25 && soil == "black") {
+                crop = "Cotton 🌿";
+            }
+            else {
+                crop = "Wheat 🌾";
+            }
+
+            document.getElementById("result").innerHTML = "Recommended Crop : " + crop;
+
+        }
+
+    </script>
+
+</body>
+
+</html>

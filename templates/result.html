@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Prediction Result</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+<body>
+
+    <header>
+
+        <h1>🌾 AI Prediction Result</h1>
+
+    </header>
+
+    <div class="dashboard">
+
+        <h2>{{ crop }}</h2>
+
+        <p>This crop is suitable for your farm conditions.</p>
+
+        <a href="/dashboard">Back to Dashboard</a>
+
+    </div>
+
+</body>
+
+</html>

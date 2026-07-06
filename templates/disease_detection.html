@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crop Disease Detection | AgriSense AI</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="sih-feature-body">
+    <main class="sih-feature-page disease-page">
+        <nav class="sih-topbar">
+            <a href="/dashboard" class="sih-back-link"><i class="fa-solid fa-arrow-left"></i> Dashboard</a>
+            <div>
+                <a href="/weather">Weather</a>
+                <a href="/risk_prediction">Risk Prediction</a>
+                <a href="/smart_advisory">Smart Advisory</a>
+                <a href="/analytics">Analytics</a>
+            </div>
+        </nav>
+
+        <section class="disease-hero">
+            <div>
+                <div class="disease-status-row">
+                    <span class="disease-live-status"><i class="fa-solid fa-circle"></i> {{ system_status }}</span>
+                    <span class="disease-model-status {% if model_available %}active{% endif %}">
+                        <i class="fa-solid fa-brain"></i> {{ model_status }}
+                    </span>
+                </div>
+                <span class="sih-kicker"><i class="fa-solid fa-microscope"></i> Crop Disease Detection</span>
+                <h1>Is the crop healthy?</h1>
+                <p>Upload one crop leaf image to detect disease, understand severity, and get the next practical action.
+                </p>
+            </div>
+        </section>
+
+        <section class="disease-layout">
+            <aside class="disease-upload-panel">
+                <form method="POST" action="/disease_detection" enctype="multipart/form-data"
+                    class="disease-upload-card" id="diseaseForm">
+                    <div class="disease-card-title compact">
+                        <span>Image Scan</span>
+                        <strong>Upload crop leaf</strong>
+                    </div>
+
+                    <div class="disease-field-grid">
+                        <div>
+                            <label for="farmer_id">Farmer</label>
+                            <select id="farmer_id" name="farmer_id">
+                                <option value="">General scan</option>
+                                {% for farmer in farmers %}
+                                <option value="{{ farmer.farmer_id }}" {% if farmer.farmer_id==selected_farmer_id
+                                    %}selected{% endif %}>
+                                    {{ farmer.name }} - {{ farmer.location }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="crop_name">Crop name</label>
+                            <select id="crop_name" name="crop_name" required>
+                                <option value="">Select crop</option>
+                                {% for crop_value, crop_label in crop_options %}
+                                <option value="{{ crop_value }}" {% if crop_name==crop_value %}selected{% endif %}>
+                                    {{ crop_label }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <label for="crop_image">Crop leaf image</label>
+                    <div class="disease-drop-zone" id="dropZone">
+                        <input id="crop_image" name="crop_image" type="file" accept="image/png,image/jpeg,image/webp"
+                            required>
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <strong>Choose or drop image</strong>
+                        <span id="fileLabel">PNG, JPG, JPEG, or WEBP</span>
+                    </div>
+
+                    <button class="disease-analyze-btn" type="submit" id="detectButton">
+                        <i class="fa-solid fa-stethoscope"></i>
+                        <span>Scan Leaf</span>
+                    </button>
+
+                    {% if error %}
+                    <div class="disease-error">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <span>{{ error }}</span>
+                    </div>
+                    {% endif %}
+                </form>
+
+                <article class="disease-preview-card">
+                    <div class="disease-card-title compact">
+                        <span>Preview</span>
+                        <strong>Uploaded leaf image</strong>
+                    </div>
+                    <div class="disease-image-frame">
+                        {% if image_url %}
+                        <img src="{{ image_url }}" alt="Uploaded crop leaf image" id="imagePreview">
+                        {% else %}
+                        <img src="" alt="Selected crop leaf preview" id="imagePreview" hidden>
+                        <div class="disease-empty-preview" id="emptyPreview">
+                            <i class="fa-regular fa-image"></i>
+                            <span>Preview appears here before detection.</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </article>
+            </aside>
+
+            <section class="disease-main">
+                {% if result %}
+                <div class="disease-result-shell result-ready">
+                    <article class="disease-result-card {{ result.severity_level|lower }}">
+                        <div class="disease-result-copy">
+                            <div class="disease-result-header">
+                                <span>Detection Result</span>
+                                <em class="disease-timestamp"><i class="fa-regular fa-clock"></i> {{ result.analyzed_at
+                                    }}</em>
+                            </div>
+
+                            <div class="disease-diagnosis-row">
+                                <div class="disease-diagnosis-title">
+                                    <span class="disease-icon-badge {{ result.severity_level|lower }}">
+                                        <i class="fa-solid fa-leaf"></i>
+                                    </span>
+                                    <div>
+                                        <p>{{ result.crop_display }}</p>
+                                        <h2>{{ result.predicted_label }}</h2>
+                                    </div>
+                                </div>
+                                <div class="disease-summary-metrics">
+                                    <span class="disease-severity-badge {{ result.severity_level|lower }}">{{
+                                        result.severity_level }}</span>
+                                    <span class="disease-urgency-badge {{ result.severity_level|lower }}">{{
+                                        result.urgency_level }}</span>
+                                </div>
+                            </div>
+
+                            <p class="disease-result-line">{{ result.diagnosis_message }}</p>
+                            <p class="disease-urgency-line">{{ result.urgency_note }}</p>
+                        </div>
+
+                        <div class="disease-confidence-card">
+                            <strong><span class="disease-confidence-value"
+                                    data-target="{{ result.confidence_score }}">0</span><small>%</small></strong>
+                            <span>confidence</span>
+                        </div>
+                    </article>
+
+                    <section class="disease-detail-grid concise">
+                        <article>
+                            <i class="fa-solid fa-eye"></i>
+                            <span>Symptoms / Observation</span>
+                            <p>{{ result.symptoms_summary }}</p>
+                        </article>
+                        <article>
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            <span>Risk / Impact</span>
+                            <p>{{ result.risk_impact }}</p>
+                        </article>
+                        <article>
+                            <i class="fa-solid fa-flask"></i>
+                            <span>Cause</span>
+                            <p>{{ result.cause }}</p>
+                        </article>
+                        <article class="primary">
+                            <i class="fa-solid fa-person-digging"></i>
+                            <span>Recommended Action</span>
+                            <ul class="disease-action-list">
+                                {% for item in result.recommendation_items %}
+                                <li>{{ item }}</li>
+                                {% endfor %}
+                            </ul>
+                            <div class="disease-treatment-tags">
+                                <span>Treatment: {{ result.treatment_type }}</span>
+                                <span>Mode: {{ result.treatment_mode }}</span>
+                            </div>
+                        </article>
+                    </section>
+
+                    <p class="disease-judge-line">This feature helps farmers detect diseases early and reduce crop loss
+                        in real-time.</p>
+                    <div class="disease-treatment-tags">
+                        <a href="/farm-intelligence?crop_name={{ result.crop_display|urlencode }}&disease_status={% if result.severity_level|lower == 'high' %}severe{% elif result.severity_level|lower in ['medium', 'low'] %}mild{% else %}healthy{% endif %}"
+                            class="sih-alert-link">
+                            Send Result To Farm Intelligence
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+                {% else %}
+                <article class="disease-welcome-card">
+                    <span class="sih-kicker"><i class="fa-solid fa-camera-retro"></i> Ready for scan</span>
+                    <h2>Upload one clear leaf image for a fast crop health result.</h2>
+                    <p>The result will show only the key diagnosis, severity, and the next field action a farmer should
+                        take.</p>
+                    <div>
+                        <span><i class="fa-solid fa-check"></i> Disease found</span>
+                        <span><i class="fa-solid fa-check"></i> Severity level</span>
+                        <span><i class="fa-solid fa-check"></i> Immediate farmer action</span>
+                    </div>
+                    <p class="disease-judge-line">This feature helps farmers detect diseases early and reduce crop loss
+                        in real-time.</p>
+                </article>
+                {% endif %}
+            </section>
+        </section>
+    </main>
+
+    <script>
+        const form = document.getElementById("diseaseForm");
+        const imageInput = document.getElementById("crop_image");
+        const imagePreview = document.getElementById("imagePreview");
+        const emptyPreview = document.getElementById("emptyPreview");
+        const dropZone = document.getElementById("dropZone");
+        const detectButton = document.getElementById("detectButton");
+        const fileLabel = document.getElementById("fileLabel");
+        const confidenceValue = document.querySelector(".disease-confidence-value");
+        const defaultButtonLabel = detectButton ? detectButton.querySelector("span").textContent : "Scan Leaf";
+
+        function showPreview(file) {
+            if (!file || !imagePreview) return;
+            imagePreview.src = URL.createObjectURL(file);
+            imagePreview.hidden = false;
+            if (emptyPreview) emptyPreview.hidden = true;
+            if (fileLabel) fileLabel.textContent = file.name;
+        }
+
+        if (imageInput) {
+            imageInput.addEventListener("change", () => {
+                const file = imageInput.files[0];
+                if (!file) return;
+                showPreview(file);
+                dropZone.classList.remove("error");
+            });
+        }
+
+        if (dropZone && imageInput) {
+            ["dragenter", "dragover"].forEach((eventName) => {
+                dropZone.addEventListener(eventName, (event) => {
+                    event.preventDefault();
+                    dropZone.classList.add("active");
+                });
+            });
+
+            ["dragleave", "drop"].forEach((eventName) => {
+                dropZone.addEventListener(eventName, (event) => {
+                    event.preventDefault();
+                    dropZone.classList.remove("active");
+                });
+            });
+
+            dropZone.addEventListener("drop", (event) => {
+                const file = event.dataTransfer.files[0];
+                if (!file) return;
+                imageInput.files = event.dataTransfer.files;
+                showPreview(file);
+            });
+        }
+
+        if (form && detectButton && imageInput) {
+            form.addEventListener("submit", (event) => {
+                const file = imageInput.files[0];
+                const cropSelect = document.getElementById("crop_name");
+                if (!file) {
+                    event.preventDefault();
+                    if (fileLabel) fileLabel.textContent = "Please select an image before detection.";
+                    dropZone.classList.add("error");
+                    return;
+                }
+
+                if (cropSelect && !cropSelect.value) {
+                    event.preventDefault();
+                    if (fileLabel) fileLabel.textContent = "Please select the crop before scanning.";
+                    dropZone.classList.add("error");
+                    return;
+                }
+
+                const validTypes = ["image/png", "image/jpeg", "image/webp"];
+                if (!validTypes.includes(file.type)) {
+                    event.preventDefault();
+                    if (fileLabel) fileLabel.textContent = "Unsupported file type. Use PNG, JPG, JPEG, or WEBP.";
+                    dropZone.classList.add("error");
+                    return;
+                }
+
+                dropZone.classList.remove("error");
+                detectButton.disabled = true;
+                detectButton.classList.add("loading");
+                detectButton.querySelector("span").textContent = "Detecting...";
+            });
+        }
+
+        if (confidenceValue) {
+            const target = Number(confidenceValue.dataset.target || 0);
+            let current = 0;
+            const duration = 720;
+            const frames = Math.max(18, Math.round(duration / 16));
+            const step = Math.max(1, Math.ceil(target / frames));
+            const timer = setInterval(() => {
+                current += step;
+                if (current >= target) {
+                    confidenceValue.textContent = target;
+                    clearInterval(timer);
+                    return;
+                }
+                confidenceValue.textContent = current;
+            }, 16);
+        }
+
+        window.addEventListener("pageshow", () => {
+            if (!detectButton) return;
+            detectButton.disabled = false;
+            detectButton.classList.remove("loading");
+            detectButton.querySelector("span").textContent = defaultButtonLabel;
+        });
+    </script>
+</body>
+
+</html>

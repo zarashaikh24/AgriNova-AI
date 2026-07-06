@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crop Recommendation Results | AgriSense AI</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="sih-feature-body">
+    <main class="sih-feature-page">
+        <nav class="sih-topbar">
+            <a href="/crop-recommendation" class="sih-back-link"><i class="fa-solid fa-arrow-left"></i> Try Again</a>
+            <div>
+                <a href="/dashboard">Dashboard</a>
+                <a href="/analytics">Analytics</a>
+                <a href="/decision">AI Decision</a>
+            </div>
+        </nav>
+
+        <section class="sih-feature-hero crop">
+            <div>
+                <span class="sih-kicker"><i class="fa-solid fa-seedling"></i> Recommendation results</span>
+                <h1>Ranked Crop Suitability Report</h1>
+                <p>Review the best crop options with suitability score, risk level, profit level, and matched reasons.
+                </p>
+            </div>
+            {% if best_crop %}
+            <div class="sih-hero-stat">
+                <span>Top Crop</span>
+                <strong>{{ best_crop['crop_name'] }}</strong>
+                <small>{{ best_crop['score'] }}/100 suitability score</small>
+            </div>
+            {% endif %}
+        </section>
+
+        <section class="sih-results-layout">
+            <aside class="sih-input-card">
+                <span class="sih-eyebrow">Your Farm Inputs</span>
+                <h2>Submitted Conditions</h2>
+                <div class="sih-input-list">
+                    <span><b>Soil:</b> {{ user_input['soil_type'] }}</span>
+                    <span><b>Season:</b> {{ user_input['season'] }}</span>
+                    <span><b>Water:</b> {{ user_input['water_availability'] }}</span>
+                    <span><b>Land:</b> {{ user_input['land_size'] }} acres</span>
+                    <span><b>Budget:</b> Rs. {{ user_input['budget'] }}</span>
+                </div>
+            </aside>
+
+            <div class="sih-results-stack">
+                {% if best_crop %}
+                <article class="sih-best-card">
+                    <span class="sih-status-badge low">Top Recommendation</span>
+                    <h2>{{ best_crop['crop_name'] }}</h2>
+                    <p>{{ best_crop['reason'] }}</p>
+                    <div class="sih-best-grid">
+                        <span><b>Score</b>{{ best_crop['score'] }}/100</span>
+                        <span><b>Profit</b>{{ best_crop['profit_level'] }}</span>
+                        <span><b>Risk</b>{{ best_crop['risk_level'] }}</span>
+                    </div>
+                </article>
+                {% endif %}
+
+                {% if comparison_insight %}
+                <article class="sih-comparison-note">
+                    <i class="fa-solid fa-scale-balanced"></i>
+                    <div>
+                        <strong>Comparison Insight</strong>
+                        <p>{{ comparison_insight }}</p>
+                    </div>
+                </article>
+                {% endif %}
+
+                {% if recommendations %}
+                {% for crop in recommendations %}
+                <article class="sih-ranking-card">
+                    <div class="sih-result-header">
+                        <div>
+                            <span class="sih-eyebrow">Rank {{ loop.index }}</span>
+                            <h2>{{ crop['crop_name'] }}</h2>
+                        </div>
+                        <span class="badge {{ crop['badge_class'] }}">{{ crop['recommendation_type'] }}</span>
+                    </div>
+
+                    <div class="sih-score-line">
+                        <span>Suitability Score</span>
+                        <strong>{{ crop['score'] }}/100</strong>
+                    </div>
+                    <div class="score-bar">
+                        <div class="score-fill {{ crop['score_class'] }}" style="width: {{ crop['score'] }}%;"></div>
+                    </div>
+
+                    <div class="sih-best-grid compact">
+                        <span><b>Profit Level</b>{{ crop['profit_level'] }}</span>
+                        <span><b>Risk Level</b>{{ crop['risk_level'] }}</span>
+                    </div>
+
+                    <p class="sih-result-reason"><b>Expert Reason:</b> {{ crop['reason'] }}</p>
+
+                    <div class="sih-match-list">
+                        <strong>Matched Factors</strong>
+                        {% for item in crop['matched_reasons'] %}
+                        <span><i class="fa-solid fa-circle-check"></i>{{ item }}</span>
+                        {% endfor %}
+                    </div>
+                </article>
+                {% endfor %}
+                {% else %}
+                <article class="sih-ranking-card">
+                    <h2>No recommendations found</h2>
+                    <p>Please try different values.</p>
+                </article>
+                {% endif %}
+            </div>
+        </section>
+    </main>
+</body>
+
+</html>

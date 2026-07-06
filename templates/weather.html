@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Intelligence | AgriSense AI</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="sih-feature-body">
+    <main class="sih-feature-page">
+        <nav class="sih-topbar">
+            <a href="/dashboard" class="sih-back-link"><i class="fa-solid fa-arrow-left"></i> Dashboard</a>
+            <div>
+                <a href="/market">Market</a>
+                <a href="/analytics">Analytics</a>
+                <a href="/crop-recommendation">Crop Advisory</a>
+            </div>
+        </nav>
+
+        <section class="sih-feature-hero weather">
+            <div>
+                <span class="sih-kicker"><i class="fa-solid fa-cloud-sun-rain"></i> Weather intelligence</span>
+                <h1>Farmer Weather Command Center</h1>
+                <p>Fetch weather records for each farmer and convert them into practical irrigation and crop-risk
+                    advice.</p>
+            </div>
+            <div class="sih-hero-stat">
+                <span>Decision Signal</span>
+                <strong id="weatherSignal">Ready</strong>
+                <small>Temperature, humidity, wind and condition</small>
+            </div>
+        </section>
+
+        <section class="sih-tool-grid">
+            <aside class="sih-input-card">
+                <span class="sih-eyebrow">Farmer Selection</span>
+                <h2>Select Farmer</h2>
+                <p>Choose a farmer profile to fetch stored weather data and generate advisory.</p>
+
+                <label for="farmerSelect">Farmer</label>
+                <select id="farmerSelect">
+                    <option value="">Choose Farmer</option>
+                    {% for farmer in farmers %}
+                    <option value="{{ farmer[0] }}">{{ farmer[1] }} - {{ farmer[2] }}</option>
+                    {% endfor %}
+                </select>
+
+                <button class="sih-action-btn" type="button" onclick="loadWeather()">
+                    <i class="fa-solid fa-cloud-arrow-down"></i>
+                    Fetch Weather Data
+                </button>
+            </aside>
+
+            <section class="sih-result-panel" id="result">
+                <div class="sih-result-header">
+                    <div>
+                        <span class="sih-eyebrow">Live Report</span>
+                        <h2>Weather Report</h2>
+                    </div>
+                    <span class="sih-status-badge low" id="weatherBadge">Favorable</span>
+                </div>
+
+                <div class="sih-info-strip">
+                    <span><b>Farmer:</b> <span id="farmerName"></span></span>
+                    <span><b>Location:</b> <span id="city"></span></span>
+                    <span><b>Date:</b> <span id="recordDate"></span></span>
+                </div>
+
+                <div class="sih-metric-grid">
+                    <article class="sih-metric-card">
+                        <i class="fa-solid fa-temperature-half"></i>
+                        <span>Temperature</span>
+                        <strong id="temperature"></strong>
+                    </article>
+                    <article class="sih-metric-card">
+                        <i class="fa-solid fa-droplet"></i>
+                        <span>Humidity</span>
+                        <strong id="humidity"></strong>
+                    </article>
+                    <article class="sih-metric-card">
+                        <i class="fa-solid fa-wind"></i>
+                        <span>Wind Speed</span>
+                        <strong id="windSpeed"></strong>
+                    </article>
+                    <article class="sih-metric-card">
+                        <i class="fa-solid fa-cloud"></i>
+                        <span>Condition</span>
+                        <strong id="condition"></strong>
+                    </article>
+                </div>
+
+                <div class="sih-advisory-card" id="advisory"></div>
+            </section>
+        </section>
+    </main>
+
+    <script>
+        async function loadWeather() {
+            const farmerId = document.getElementById("farmerSelect").value;
+
+            if (farmerId === "") {
+                alert("Please select a farmer first.");
+                return;
+            }
+
+            const response = await fetch(`/get_weather/${farmerId}`);
+            const data = await response.json();
+
+            if (data.error) {
+                alert(data.error);
+                return;
+            }
+
+            document.getElementById("result").style.display = "block";
+
+            document.getElementById("farmerName").innerText = data.farmer_name;
+            document.getElementById("city").innerText = data.city;
+            document.getElementById("recordDate").innerText = data.record_date;
+            document.getElementById("temperature").innerText = data.temperature + " C";
+            document.getElementById("humidity").innerText = data.humidity + " %";
+            document.getElementById("windSpeed").innerText = data.wind_speed + " km/h";
+            document.getElementById("condition").innerText = data.weather_condition;
+
+            let advisory = "";
+            let badge = "Favorable";
+            let badgeClass = "sih-status-badge low";
+
+            if (data.temperature > 32) {
+                advisory = "High temperature detected. Farmers should consider irrigation and crop heat protection measures.";
+                badge = "Heat Risk";
+                badgeClass = "sih-status-badge high";
+            }
+            else if (data.humidity > 75) {
+                advisory = "High humidity may increase fungal disease risk. Regular crop monitoring is advised.";
+                badge = "Disease Risk";
+                badgeClass = "sih-status-badge medium";
+            }
+            else if (data.weather_condition.toLowerCase().includes("rain")) {
+                advisory = "Rainy condition detected. Avoid unnecessary irrigation and protect crops from waterlogging.";
+                badge = "Rain Alert";
+                badgeClass = "sih-status-badge medium";
+            }
+            else {
+                advisory = "Weather conditions are currently favorable for normal farming activities.";
+            }
+
+            const weatherBadge = document.getElementById("weatherBadge");
+            weatherBadge.innerText = badge;
+            weatherBadge.className = badgeClass;
+            document.getElementById("weatherSignal").innerText = badge;
+            document.getElementById("advisory").innerHTML =
+                "<i class='fa-solid fa-lightbulb'></i><div><strong>Farmer Advisory</strong><p>" + advisory + "</p></div>";
+        }
+    </script>
+</body>
+
+</html>

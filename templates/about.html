@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About - Farmer Productivity Portal</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #d9f99d, #86efac, #67e8f9);
+            min-height: 100vh;
+            color: #123524;
+        }
+
+        header {
+            background: rgba(21, 92, 37, 0.95);
+            backdrop-filter: blur(10px);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 42px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        .logo i {
+            font-size: 28px;
+            color: #fde68a;
+        }
+
+        nav {
+            display: flex;
+            gap: 28px;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        nav a:hover {
+            color: #fde68a;
+            transform: translateY(-2px);
+        }
+
+        .hero {
+            width: 90%;
+            max-width: 1250px;
+            margin: 50px auto 35px;
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 40px;
+            align-items: center;
+        }
+
+        .hero-left {
+            animation: fadeSlideLeft 1s ease;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.32);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            color: #14532d;
+            font-weight: 700;
+            padding: 10px 18px;
+            border-radius: 999px;
+            margin-bottom: 22px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .hero-left h1 {
+            font-size: 52px;
+            line-height: 1.15;
+            color: #14532d;
+            font-weight: 800;
+            margin-bottom: 20px;
+        }
+
+        .hero-left p {
+            color: #355e3b;
+            font-size: 18px;
+            line-height: 1.9;
+            max-width: 680px;
+        }
+
+        .hero-right {
+            animation: fadeSlideRight 1s ease;
+            display: flex;
+            justify-content: center;
+        }
+
+        .hero-card {
+            width: 100%;
+            max-width: 500px;
+            background: rgba(255, 255, 255, 0.22);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 28px;
+            padding: 30px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
+        }
+
+        .hero-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 22px;
+            background: linear-gradient(135deg, #22c55e, #15803d);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 34px;
+            margin-bottom: 18px;
+            box-shadow: 0 10px 20px rgba(21, 128, 61, 0.25);
+        }
+
+        .hero-card h3 {
+            font-size: 30px;
+            color: #14532d;
+            margin-bottom: 10px;
+        }
+
+        .hero-card p {
+            color: #355e3b;
+            line-height: 1.8;
+            margin-bottom: 18px;
+        }
+
+        .hero-card ul {
+            list-style: none;
+            display: grid;
+            gap: 10px;
+        }
+
+        .hero-card ul li {
+            background: rgba(255, 255, 255, 0.35);
+            padding: 10px 14px;
+            border-radius: 14px;
+            color: #1f2937;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .section {
+            width: 90%;
+            max-width: 1250px;
+            margin: 0 auto 35px;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .section-title h2 {
+            font-size: 36px;
+            color: #14532d;
+            margin-bottom: 8px;
+        }
+
+        .section-title p {
+            color: #355e3b;
+            font-size: 16px;
+        }
+
+        .glass-box {
+            background: rgba(255, 255, 255, 0.22);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 26px;
+            padding: 28px;
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.10);
+            animation: fadeUp 1s ease;
+        }
+
+        .glass-box p {
+            color: #334155;
+            line-height: 1.9;
+            font-size: 16px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 22px;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 22px;
+        }
+
+        .info-card {
+            background: rgba(255, 255, 255, 0.22);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.10);
+            transition: 0.35s;
+            animation: fadeUp 1s ease;
+        }
+
+        .info-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 18px 38px rgba(0, 0, 0, 0.16);
+        }
+
+        .info-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            margin-bottom: 16px;
+        }
+
+        .green {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+        }
+
+        .blue {
+            background: linear-gradient(135deg, #3b82f6, #06b6d4);
+        }
+
+        .orange {
+            background: linear-gradient(135deg, #f59e0b, #f97316);
+        }
+
+        .purple {
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+        }
+
+        .info-card h3 {
+            color: #14532d;
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
+
+        .info-card p {
+            color: #334155;
+            font-size: 15px;
+            line-height: 1.8;
+        }
+
+        .feature-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .feature-item {
+            background: rgba(255, 255, 255, 0.24);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .feature-item h4 {
+            color: #14532d;
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .feature-item p {
+            color: #334155;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .tech-list,
+        .future-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .list-item {
+            background: rgba(255, 255, 255, 0.28);
+            padding: 14px 16px;
+            border-radius: 16px;
+            color: #1f2937;
+            font-weight: 500;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.06);
+        }
+
+        .bottom-space {
+            height: 50px;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(35px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeSlideLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-40px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeSlideRight {
+            from {
+                opacity: 0;
+                transform: translateX(40px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @media(max-width:1100px) {
+            .hero {
+                grid-template-columns: 1fr;
+            }
+
+            .grid-3 {
+                grid-template-columns: 1fr;
+            }
+
+            .grid-4 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .feature-list {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-left h1 {
+                font-size: 42px;
+            }
+        }
+
+        @media(max-width:700px) {
+            header {
+                flex-direction: column;
+                gap: 14px;
+                padding: 18px 20px;
+            }
+
+            nav {
+                justify-content: center;
+                gap: 16px;
+            }
+
+            .grid-4 {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-left h1 {
+                font-size: 34px;
+            }
+
+            .hero-left p {
+                font-size: 16px;
+            }
+
+            .section-title h2 {
+                font-size: 30px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">
+            <i class="fa-solid fa-wheat-awn"></i>
+            <span>Farmer Productivity Portal</span>
+        </div>
+
+        <nav>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/features">Features</a>
+            <a href="/decision">AI Decision</a>
+            <a href="/about">About</a>
+            <a href="/logout">Logout</a>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="hero-left">
+            <div class="badge">🌱 About Our Smart Agriculture Project</div>
+            <h1>Helping Farmers with Practical, Smart and Data-Driven Digital Solutions</h1>
+            <p>
+                Farmer Productivity Portal is a modern agriculture support platform designed to help farmers make better
+                decisions using weather intelligence, crop recommendations, soil analysis, market information,
+                analytics, and AI-based advisory.
+            </p>
+        </div>
+
+        <div class="hero-right">
+            <div class="hero-card">
+                <div class="hero-icon">
+                    <i class="fa-solid fa-seedling"></i>
+                </div>
+                <h3>Project Vision</h3>
+                <p>
+                    Our vision is to bridge the gap between traditional farming methods and modern digital technology by
+                    building a simple, useful, and farmer-friendly smart agriculture system.
+                </p>
+                <ul>
+                    <li>🌾 Improve farming decisions</li>
+                    <li>🌦 Support climate awareness</li>
+                    <li>💰 Increase productivity and profit</li>
+                    <li>🤖 Encourage smart farming practices</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-title">
+            <h2>About the Project</h2>
+            <p>What this project does and why it is important.</p>
+        </div>
+
+        <div class="glass-box">
+            <p>
+                Farmer Productivity Portal is a web-based smart agriculture platform developed to support farmers with
+                useful digital tools. The project provides real-time weather updates, crop recommendations, soil health
+                analysis, market price awareness, analytics, crop calendar planning, and an AI Decision Engine. The
+                overall goal is to improve agricultural productivity, simplify decision-making, and make smart farming
+                more accessible through a practical and user-friendly interface.
+            </p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-title">
+            <h2>Problem We Solve</h2>
+            <p>Main issues faced by farmers in day-to-day farming decisions.</p>
+        </div>
+
+        <div class="grid-3">
+            <div class="info-card">
+                <div class="info-icon blue">
+                    <i class="fa-solid fa-cloud-sun"></i>
+                </div>
+                <h3>Lack of Timely Information</h3>
+                <p>Farmers often do not get quick access to weather updates, crop suitability information, or decision
+                    support at the right time.</p>
+            </div>
+
+            <div class="info-card">
+                <div class="info-icon orange">
+                    <i class="fa-solid fa-money-bill-trend-up"></i>
+                </div>
+                <h3>Uncertain Market Decisions</h3>
+                <p>Without market awareness, farmers may sell crops at the wrong time and lose profit opportunities.</p>
+            </div>
+
+            <div class="info-card">
+                <div class="info-icon purple">
+                    <i class="fa-solid fa-brain"></i>
+                </div>
+                <h3>No Smart Advisory Support</h3>
+                <p>Traditional methods do not provide integrated guidance for crop, weather, soil, and planning in one
+                    place.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-title">
+            <h2>Project Objectives</h2>
+            <p>What this system is designed to achieve.</p>
+        </div>
+
+        <div class="grid-4">
+            <div class="info-card">
+                <div class="info-icon green">
+                    <i class="fa-solid fa-chart-line"></i>
+                </div>
+                <h3>Improve Productivity</h3>
+                <p>Support farmers with actionable information that improves crop planning and farm productivity.</p>
+            </div>
+
+            <div class="info-card">
+                <div class="info-icon blue">
+                    <i class="fa-solid fa-cloud-rain"></i>
+                </div>
+                <h3>Provide Climate Support</h3>
+                <p>Use weather updates to help farmers make safer and smarter field decisions.</p>
+            </div>
+
+            <div class="info-card">
+                <div class="info-icon orange">
+                    <i class="fa-solid fa-sack-dollar"></i>
+                </div>
+                <h3>Increase Profitability</h3>
+                <p>Help farmers understand market prices and improve profit-oriented selling decisions.</p>
+            </div>
+
+            <div class="info-card">
+                <div class="info-icon purple">
+                    <i class="fa-solid fa-robot"></i>
+                </div>
+                <h3>Promote Smart Farming</h3>
+                <p>Bring digital tools and AI-based advisory into a single farmer-friendly platform.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-title">
+            <h2>Core Features</h2>
+            <p>Main modules available in the platform.</p>
+        </div>
+
+        <div class="feature-list">
+            <div class="feature-item">
+                <h4>🌦 Weather Intelligence</h4>
+                <p>Provides live weather details like temperature, humidity, wind speed, and climate condition.</p>
+            </div>
+
+            <div class="feature-item">
+                <h4>🌾 Crop Recommendation</h4>
+                <p>Suggests suitable crops using season, weather, and soil-related logic.</p>
+            </div>
+
+            <div class="feature-item">
+                <h4>💰 Market Price Monitoring</h4>
+                <p>Shows crop market price awareness and supports selling decisions.</p>
+            </div>
+
+            <div class="feature-item">
+                <h4>🧪 Soil Health Analysis</h4>
+                <p>Helps understand soil condition, nutrients, and crop suitability.</p>
+            </div>
+
+            <div class="feature-item">
+                <h4>📊 Farm Analytics</h4>
+                <p>Provides farmer-specific analytics and visual insights through charts and reports.</p>
+            </div>
+
+            <div class="feature-item">
+                <h4>🤖 AI Decision Engine</h4>
+                <p>Generates a complete farming advisory with crop, irrigation, weather, and action plan guidance.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-title">
+            <h2>Technologies Used</h2>
+            <p>Tools and technologies used to build the project.</p>
+        </div>
+
+        <div class="glass-box">
+            <div class="tech-list">
+                <div class="list-item">💻 Frontend: HTML, CSS, JavaScript</div>
+                <div class="list-item">🐍 Backend: Python Flask</div>
+                <div class="list-item">🌦 API Integration: OpenWeatherMap API</div>
+                <div class="list-item">📊 Charts & Visualization: Chart.js</div>
+                <div class="list-item">🧠 Logic System: Rule-Based AI Decision Support</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-title">
+            <h2>Future Scope</h2>
+            <p>Possible enhancements for making the system more powerful in the future.</p>
+        </div>
+
+        <div class="glass-box">
+            <div class="future-list">
+                <div class="list-item">📷 Crop disease detection using computer vision</div>
+                <div class="list-item">🗣 Multilingual farmer support assistant</div>
+                <div class="list-item">📍 Location-based mandi price and regional advisory</div>
+                <div class="list-item">📦 Smart supply chain and post-harvest guidance</div>
+                <div class="list-item">📱 Mobile-friendly expansion for rural access</div>
+            </div>
+        </div>
+    </section>
+
+    <div class="bottom-space"></div>
+
+</body>
+
+</html>
