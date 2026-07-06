@@ -3,11 +3,13 @@ import os
 import sqlite3
 import hashlib
 import math
+import shutil
+import tempfile
 from datetime import datetime
 from urllib.error import URLError
 from urllib.request import urlopen
 
-from flask import Flask, jsonify, render_template, request, redirect, url_for
+from flask import Flask, jsonify, render_template, request, redirect, send_from_directory, url_for
 from PIL import Image, ImageFilter, ImageStat
 from werkzeug.utils import secure_filename
 
@@ -24,6 +26,30 @@ try:
     import mysql.connector
 except ImportError:
     mysql = None
+
+APP_ROOT = os.path.dirname(os.path.abspath(__file__))
+SOURCE_DATABASE_PATH = os.path.join(APP_ROOT, "farmer.db")
+RUNTIME_DATABASE_PATH = (
+    os.path.join(tempfile.gettempdir(), "agrinova-farmer.db")
+    if os.getenv("VERCEL")
+    else SOURCE_DATABASE_PATH
+)
+
+# Vercel Functions can write only to their temporary directory. Keep the
+# bundled demo database as the seed and use a writable copy at runtime.
+if os.getenv("VERCEL") and not os.path.exists(RUNTIME_DATABASE_PATH):
+    shutil.copy2(SOURCE_DATABASE_PATH, RUNTIME_DATABASE_PATH)
+
+_sqlite_connect = sqlite3.connect
+
+
+def _connect_runtime_database(database, *args, **kwargs):
+    if database == "farmer.db":
+        database = RUNTIME_DATABASE_PATH
+    return _sqlite_connect(database, *args, **kwargs)
+
+
+sqlite3.connect = _connect_runtime_database
 
 # Import new modules for enhanced features
 try:
@@ -57,10 +83,14 @@ except ImportError:
 app = Flask(__name__)
 
 WEATHER_API_KEY = os.getenv("WEATHER_API_KEY", "")
-DISEASE_UPLOAD_FOLDER = os.path.join("static", "uploads", "disease_scans")
+DISEASE_UPLOAD_FOLDER = (
+    os.path.join(tempfile.gettempdir(), "agrinova-disease-scans")
+    if os.getenv("VERCEL")
+    else os.path.join(APP_ROOT, "static", "uploads", "disease_scans")
+)
 ALLOWED_IMAGE_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
-PLANT_MODEL_PATH = os.path.join("models", "plant_disease_model.keras")
-PLANT_LABELS_PATH = os.path.join("models", "plant_disease_labels.json")
+PLANT_MODEL_PATH = os.path.join(APP_ROOT, "models", "plant_disease_model.keras")
+PLANT_LABELS_PATH = os.path.join(APP_ROOT, "models", "plant_disease_labels.json")
 PLANT_MODEL_SIZE = (224, 224)
 PLANT_DISEASE_MODEL = None
 PLANT_DISEASE_LABELS = None
@@ -1804,6 +1834,11 @@ def health():
     return jsonify({"status": "healthy"})
 
 
+@app.route('/runtime-uploads/<path:filename>')
+def runtime_upload(filename):
+    return send_from_directory(DISEASE_UPLOAD_FOLDER, filename)
+
+
 @app.route('/api/current-weather')
 def current_weather_api():
     city = request.args.get('city', '').strip()
@@ -2204,7 +2239,7 @@ def disease_detection():
             try:
                 result = analyze_crop_image(image_path, crop_name=crop_name)
                 relative_path = os.path.join("uploads", "disease_scans", stored_filename).replace("\\", "/")
-                image_url = url_for("static", filename=relative_path)
+                image_url = url_for("runtime_upload", filename=stored_filename)
                 save_disease_scan_log(selected_farmer_id, crop_name, relative_path, result)
             except Exception:
                 error = "Image analysis failed. Please upload a clearer leaf image and try again."
@@ -3469,7 +3504,7 @@ def sustainable_farming_hub():
                     uploaded_file.save(image_path)
                     drone_result = analyze_crop_image(image_path, crop_name=crop_name)
                     relative_path = os.path.join("uploads", "disease_scans", stored_filename).replace("\\", "/")
-                    image_url = url_for("static", filename=relative_path)
+                    image_url = url_for("runtime_upload", filename=stored_filename)
 
             module_status = {
                 "precision": precision["live_sensors"]["cloud_sync"],

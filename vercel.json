@@ -1,0 +1,17 @@
+{
+  "services": {
+    "agrinova-ai": {
+      "root": ".",
+      "entrypoint": "app.py"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": {
+        "type": "service",
+        "service": "agrinova-ai"
+      }
+    }
+  ]
+}
